@@ -2,12 +2,16 @@ import {
 	ArrowBack,
 	BookmarkFill,
 	BookmarkOutline,
+	Dislike,
+	DislikeFill,
+	Heart,
+	HeartFill,
+	ShareIcon,
 	Star,
 	StarFilled,
 } from "@/constants/icons";
 import { useEffect, useMemo, useState } from "react";
-import { cn, showToast } from "@/lib/utils";
-import { useAppSelector } from "@/types";
+import { cn } from "@/lib/utils";
 import {
 	useGetArticleById,
 	useSubscribeToChannel,
@@ -20,85 +24,137 @@ import CustomIcon from "@/components/reuseables/CustomIcon";
 import AvatarWrapper from "@/components/ui/components/AvatarWrapper";
 import images from "@/constants/images";
 import useBookmarkToggle from "@/hooks/useBookmarkToggle";
+import useReactToggle from "@/hooks/useReactToggle";
+import useUser from "@/hooks/useUser";
+import CustomShare from "@/components/reuseables/CustomShare";
 import MDEditor from "@uiw/react-md-editor";
 import { mockArticles } from "@/constants/data";
 
 function PostDetails() {
 	const { id: article_id } = useParams();
-	const { screenSize } = useAppSelector((state) => state.appState);
+	const { userInfo } = useUser();
 
 	const { data, isLoading, isError, error } = useGetArticleById(article_id!);
 
 	const [isBookmarked, setIsBookmarked] = useState<boolean | null>(null);
 	const [isSubscribedToChannel, setIsSubscribedToChannel] =
 		useState<boolean>(false);
+	const [reaction, setReaction] = useState<ArticleReactionType>(null);
 
 	const { mutateAsync: toggleChannelSubscription } = useSubscribeToChannel();
 
-	const post = useMemo(() => {
+	const rawArticle = useMemo(() => {
 		const targetArticle =
 			data ||
 			mockArticles.find((art) => art.id === article_id) ||
 			mockArticles[0];
-		if (!targetArticle) return null;
-		return {
-			id: String(targetArticle.id),
-			channel: {
-				id: targetArticle.channel.id,
-				image: targetArticle.channel.image || images.default_channel,
-				is_favorited: targetArticle.channel.is_favorited ?? false,
-				name: targetArticle.channel.name || "",
-			},
-			caption: targetArticle.caption,
-			content: targetArticle.content,
-			banner: targetArticle.image,
-			is_bookmarked: targetArticle?.is_bookmarked ?? false,
-			title: targetArticle.title,
-			published_at: targetArticle.created_at
-				? dayjs(targetArticle.created_at).format("MMM DD, YYYY")
-				: "",
-			reactions: targetArticle.reactions,
-		};
+		return targetArticle;
 	}, [data, article_id]);
+
+	const post = useMemo(() => {
+		if (!rawArticle) return null;
+		return {
+			id: String(rawArticle.id),
+			channel: {
+				id: rawArticle.channel?.id,
+				image: rawArticle.channel?.image || images.default_channel,
+				is_favorited: rawArticle.channel?.is_favorited ?? false,
+				name: rawArticle.channel?.name || "Feelinz Channel",
+				handle: rawArticle.channel?.name
+					? `@${rawArticle.channel.name.toLowerCase().replace(/[^a-z0-9]/g, "")}`
+					: "@feelinz",
+			},
+			caption: rawArticle.caption,
+			content: rawArticle.content,
+			banner: rawArticle.image,
+			is_bookmarked: rawArticle?.is_bookmarked ?? false,
+			title: rawArticle.title,
+			formattedTime: rawArticle.created_at
+				? dayjs(rawArticle.created_at).format("h:mm A · MMM D, YYYY")
+				: "",
+			reactions: rawArticle.reactions || [],
+			readingTime: Math.max(
+				1,
+				Math.ceil(
+					((rawArticle.content || rawArticle.caption || "").split(/\s+/).length || 200) /
+						180,
+				),
+			),
+		};
+	}, [rawArticle]);
 
 	const { handleBookmarkToggle, element: bookmarkElement } = useBookmarkToggle({
 		isBookmarked,
 		setIsBookmarked,
-		article: post!,
+		article: rawArticle!,
 	});
 
-	// useEffect(() => {
-	// 	if (isError && !mockArticles.some((art) => art.id === article_id)) {
-	// 		showToast(
-	// 			"error",
-	// 			"Failed to load article details",
-	// 			error?.message || "Please try again later.",
-	// 		);
-	// 	}
-	// }, [isError, error, article_id]);
+	const { handleReaction } = useReactToggle({
+		reaction,
+		setReaction,
+		article: rawArticle!,
+	});
 
 	useEffect(() => {
-		if (post) {
-			setIsBookmarked(post.is_bookmarked);
-			setIsSubscribedToChannel(post.channel.is_favorited);
+		if (rawArticle) {
+			setIsBookmarked(rawArticle.is_bookmarked ?? false);
+			setIsSubscribedToChannel(rawArticle.channel?.is_favorited ?? false);
+
+			if (rawArticle.reactions?.length) {
+				const userReactionObject = rawArticle.reactions?.find(
+					(r: { user_id: string; type: string }) =>
+						r.user_id === userInfo?.userId,
+				);
+				if (!userReactionObject) {
+					setReaction(null);
+					return;
+				}
+				const userReaction =
+					userReactionObject?.type === "like"
+						? "like"
+						: userReactionObject?.type === "unlike"
+							? "dislike"
+							: null;
+				setReaction(userReaction);
+			}
 		}
-	}, [post]);
+	}, [rawArticle, userInfo?.userId]);
+
+	const baseLikes = useMemo(() => {
+		return (
+			rawArticle?.reactions?.filter(
+				(r: { type: string }) => r.type === "like",
+			).length ?? 0
+		);
+	}, [rawArticle?.reactions]);
+
+	const hasUserLikedInitially = useMemo(() => {
+		return (
+			rawArticle?.reactions?.some(
+				(r: { user_id: string; type: string }) =>
+					r.user_id === userInfo?.userId && r.type === "like",
+			) ?? false
+		);
+	}, [rawArticle?.reactions, userInfo?.userId]);
+
+	const displayLikes = useMemo(() => {
+		let count = baseLikes;
+		if (reaction === "like" && !hasUserLikedInitially) count += 1;
+		if (reaction !== "like" && hasUserLikedInitially)
+			count = Math.max(0, count - 1);
+		return count;
+	}, [baseLikes, hasUserLikedInitially, reaction]);
 
 	const handleSubscribeToggle = async () => {
 		try {
+			setIsSubscribedToChannel((prev) => !prev);
 			await toggleChannelSubscription({
 				channel_id: String(post?.channel.id),
 			});
-		} catch (error: any) {}
+		} catch {
+			setIsSubscribedToChannel((prev) => !prev);
+		}
 	};
-
-	// @ts-ignore
-	const paragraphs = useMemo(() => {
-		if (!post?.content) return [];
-		return post.content
-			.split("\n")
-			.filter((line: string) => line.trim() !== "");
-	}, [post?.content]);
 
 	if (isLoading) {
 		return (
@@ -110,87 +166,219 @@ function PostDetails() {
 
 	if (isError && !post) {
 		return (
-			<div className="max-w-2xl mx-auto py-8 text-center h-[722vh] md:h-[80vh] grid place-items-center">
-				<div>
-					<h2 className="text-xl font-semibold">Unable to Load Article</h2>
-					<p className="mt-2 text-gray-600">
-						{error?.message || "Something went wrong. Please try again later."}
-					</p>
-				</div>
+			<div className="max-w-2xl mx-auto py-12 px-4 text-center">
+				<h2 className="text-xl font-semibold text-foreground">
+					Unable to Load Article
+				</h2>
+				<p className="mt-2 text-foreground-100 text-sm">
+					{error?.message || "Something went wrong. Please try again later."}
+				</p>
 			</div>
 		);
 	}
 
+	if (!post || !rawArticle) return null;
+
 	return (
 		<>
-			<div
-				className={cn(
-					screenSize < 768
-						? "fixed inset-0 z-[200] overflow-y-auto mb-[3.5rem] bg-background"
-						: "",
-				)}
-			>
-				{/* BANNER */}
-				<div className="relative h-[60vh] max-h-[420px] flex overflow-hidden">
-					<div
-						className="flex w-full flex-grow bg-cover bg-no-repeat bg-center bg-background-skeleton"
-						style={{ backgroundImage: `url('${post.banner}')` }}
-					/>
-
-					<div className="absolute top-3 inset-x-2.5 sm:top-5 sm:inset-x-4 row-flex-btwn gap-4">
+			<div className="max-w-2xl mx-auto px-4 py-4 sm:py-6">
+				<div className="sticky top-0 z-30 bg-background/85 backdrop-blur-md -mx-4 px-4 py-3 border-b border-border/80 flex items-center justify-between">
+					<div className="flex items-center gap-3">
 						<BackArrow>
-							<CustomIcon
-								icon={ArrowBack}
-								iconBgVariant={"show-bg"}
-								containerClassName="bg-white/80 size-8"
-								className="hover:opacity-100"
-							/>
+							<button
+								type="button"
+								aria-label="Back to explore"
+								className="size-9 rounded-full flex items-center justify-center hover:bg-secondary/40 transition text-foreground"
+							>
+								<CustomIcon icon={ArrowBack} className="size-5" />
+							</button>
 						</BackArrow>
-					</div>
 
-					<div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black/30 via-30% pointer-events-none" />
-
-					<div className="absolute bottom-4 left-4 md:left-6 md:bottom-6 text-white">
-						<h2 className="text-2xl sm:text-3xl">{post.title}</h2>
-					</div>
-				</div>
-
-				{/* CONTENT */}
-				<div className="max-w-2xl mx-auto sm:mt-3 mb-5">
-					<div className="grid grid-cols-[max-content_1fr_max-content] items-center gap-3.5 py-3 px-4 border-b border-border">
-						<AvatarWrapper src={post.channel.image} />
-						<h3 className="flex-1">{post.channel.name}</h3>
-
-						<div className="row-flex gap-2 md:gap-3">
-							<CustomIcon
-								action={handleSubscribeToggle}
-								icon={isSubscribedToChannel ? StarFilled : Star}
-								className={cn(
-									"size-6",
-									isSubscribedToChannel ? "fill-yellow-400" : "",
-								)}
-							/>
-
-							<CustomIcon
-								icon={isBookmarked ? BookmarkFill : BookmarkOutline}
-								action={handleBookmarkToggle}
-								className={cn(isBookmarked && "fill-accent", "size-6")}
-							/>
+						<div>
+							<h1 className="font-bold text-base sm:text-lg text-foreground leading-tight">
+								Article
+							</h1>
+							<span className="text-xs text-foreground-100">
+								{post.readingTime} min read
+							</span>
 						</div>
 					</div>
 
-					{/* <div className="flex flex-col gap-6 mt-4 pb-6 max-lg:px-3">
-						{paragraphs.map((paragraph: string, index: number) => (
-							<p key={index} className="text-gray-800">
-								{paragraph}
-							</p>
-						))}
-					</div> */}
+					<div className="flex items-center gap-2">
+						<CustomShare
+							post={rawArticle}
+							trigger={
+								<span className="size-9 rounded-full flex items-center justify-center hover:bg-secondary/30 transition text-foreground-100 hover:text-foreground">
+									<CustomIcon icon={ShareIcon} className="size-5" />
+								</span>
+							}
+						/>
+					</div>
+				</div>
 
-					<div className="flex flex-col mt-6 pb-6 max-lg:px-3">
-						<MDEditor.Markdown
-							source={post?.content || ""}
-							style={{ whiteSpace: "pre-wrap" }}
+				<div className="pt-4 flex items-center justify-between gap-3">
+					<div className="flex items-center gap-3 min-w-0">
+						<AvatarWrapper
+							src={post.channel.image}
+							containerClassName="size-11 sm:size-12 ring-1 ring-border/70"
+						/>
+						<div className="min-w-0">
+							<h3 className="font-bold text-base text-foreground leading-snug truncate">
+								{post.channel.name}
+							</h3>
+							<p className="text-xs sm:text-sm text-foreground-100 truncate">
+								{post.channel.handle}
+							</p>
+						</div>
+					</div>
+
+					<button
+						type="button"
+						onClick={handleSubscribeToggle}
+						className={cn(
+							"px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition active:scale-95 flex items-center gap-1.5",
+							isSubscribedToChannel
+								? "border border-border text-foreground hover:bg-secondary/30"
+								: "bg-primary text-primary-foreground shadow-sm hover:opacity-90",
+						)}
+					>
+						<CustomIcon
+							icon={isSubscribedToChannel ? StarFilled : Star}
+							className={cn(
+								"size-3.5 sm:size-4",
+								isSubscribedToChannel && "fill-yellow-400 text-yellow-400",
+							)}
+						/>
+						<span>{isSubscribedToChannel ? "Following" : "Follow Channel"}</span>
+					</button>
+				</div>
+
+				<div className="mt-4">
+					<h2 className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight leading-tight">
+						{post.title}
+					</h2>
+
+					{post.caption && (
+						<p className="text-base sm:text-lg text-foreground-100 font-normal leading-relaxed italic border-l-2 border-primary/40 pl-3.5 my-3.5">
+							{post.caption}
+						</p>
+					)}
+				</div>
+
+				{post.banner && (
+					<div className="rounded-2xl border border-border/80 overflow-hidden aspect-[16/9] sm:aspect-[2/1] w-full max-h-[460px] bg-background-100 my-4 shadow-sm">
+						<img
+							src={post.banner}
+							alt={post.title}
+							className="size-full object-cover"
+						/>
+					</div>
+				)}
+
+				<div className="mt-6 text-foreground leading-relaxed">
+					<MDEditor.Markdown
+						source={post?.content || ""}
+						style={{ whiteSpace: "pre-wrap" }}
+					/>
+				</div>
+
+				<div className="pt-6 mt-6 border-t border-border/70 text-xs sm:text-sm text-foreground-100 flex items-center gap-2">
+					<span>{post.formattedTime}</span>
+					<span>·</span>
+					<span>Feelinz Explore</span>
+				</div>
+
+				<div className="border-y border-border/70 py-3 my-3 flex items-center gap-6 text-xs sm:text-sm text-foreground-100">
+					<div>
+						<span className="font-bold text-foreground">{displayLikes}</span>{" "}
+						<span>{displayLikes === 1 ? "Like" : "Likes"}</span>
+					</div>
+					<div>
+						<span className="font-bold text-foreground">
+							{post.reactions?.length || 0}
+						</span>{" "}
+						<span>Reactions</span>
+					</div>
+				</div>
+
+				<div className="flex items-center justify-around py-1 text-foreground-100">
+					<button
+						type="button"
+						onClick={() => handleReaction(reaction === "like" ? null : "like")}
+						aria-label="Like piece"
+						className={cn(
+							"group flex items-center gap-2 text-sm transition-colors",
+							reaction === "like"
+								? "text-rose-500 font-medium"
+								: "hover:text-rose-500",
+						)}
+					>
+						<span className="size-9 rounded-full flex items-center justify-center group-hover:bg-rose-500/10 transition-colors">
+							<CustomIcon
+								icon={reaction === "like" ? HeartFill : Heart}
+								className={cn(
+									"size-5",
+									reaction === "like" && "fill-rose-500 text-rose-500",
+								)}
+							/>
+						</span>
+						<span>{displayLikes > 0 ? displayLikes : "Like"}</span>
+					</button>
+
+					<button
+						type="button"
+						onClick={() =>
+							handleReaction(reaction === "dislike" ? null : "dislike")
+						}
+						aria-label="Dislike piece"
+						className={cn(
+							"group flex items-center gap-2 text-sm transition-colors",
+							reaction === "dislike"
+								? "text-foreground font-medium"
+								: "hover:text-foreground",
+						)}
+					>
+						<span className="size-9 rounded-full flex items-center justify-center group-hover:bg-secondary/40 transition-colors">
+							<CustomIcon
+								icon={reaction === "dislike" ? DislikeFill : Dislike}
+								className={cn(
+									"size-5",
+									reaction === "dislike" && "fill-foreground text-foreground",
+								)}
+							/>
+						</span>
+						<span>Dislike</span>
+					</button>
+
+					<button
+						type="button"
+						onClick={handleBookmarkToggle}
+						aria-label="Bookmark piece"
+						className={cn(
+							"group flex items-center gap-2 text-sm transition-colors",
+							isBookmarked ? "text-accent font-medium" : "hover:text-accent",
+						)}
+					>
+						<span className="size-9 rounded-full flex items-center justify-center group-hover:bg-accent/10 transition-colors">
+							<CustomIcon
+								icon={isBookmarked ? BookmarkFill : BookmarkOutline}
+								className={cn(
+									"size-5",
+									isBookmarked && "fill-accent text-accent",
+								)}
+							/>
+						</span>
+						<span>Bookmark</span>
+					</button>
+
+					<div className="flex items-center text-foreground-100 hover:text-sky-500 transition-colors">
+						<CustomShare
+							post={rawArticle}
+							trigger={
+								<span className="size-9 rounded-full flex items-center justify-center hover:bg-sky-500/10 transition-colors cursor-pointer">
+									<CustomIcon icon={ShareIcon} className="size-5" />
+								</span>
+							}
 						/>
 					</div>
 				</div>

@@ -22,7 +22,13 @@ import { useState } from "react";
 import useHandleClickOutside from "@/hooks/useHandleClickOutside";
 import CustomIcon from "./CustomIcon";
 
-const CustomShare = ({ post }: { post: ArticleType }) => {
+interface CustomShareProps {
+	post: ArticleType;
+	triggerClassName?: string;
+	trigger?: React.ReactNode;
+}
+
+const CustomShare = ({ post, triggerClassName, trigger }: CustomShareProps) => {
 	const [openPopover, setOpenPopover] = useState(false);
 	const { contentRef, triggerRef } = useHandleClickOutside({
 		open: openPopover,
@@ -40,7 +46,6 @@ const CustomShare = ({ post }: { post: ArticleType }) => {
 		import.meta.env.VITE_SITE_URL || window.location.origin
 	}/explore/${hashedId}`;
 
-	// @ts-ignore
 	const previewImage = post?.image
 		? post.image
 		: "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9";
@@ -121,11 +126,7 @@ const CustomShare = ({ post }: { post: ArticleType }) => {
 				ref={triggerRef}
 				contentRef={contentRef}
 				trigger={
-					// <div className="row-flex-start gap-2 px-1 py-2 transition">
-					// 	<ShareIcon />
-					// 	Share
-					// </div>
-					<CustomIcon icon={ShareIcon} />
+					trigger || <CustomIcon icon={ShareIcon} className={triggerClassName} />
 				}
 				containerStyles="z-[90] !w-36"
 				list={socialPlatforms.map(
