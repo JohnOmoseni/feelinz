@@ -9,18 +9,21 @@ import {
 	NewSessionIcon,
 	VerifiedBgIcon,
 } from "@/constants/icons";
-import { useGetAllNotifications } from "@/server/actions/utils/useUtils";
 import {
-	getActiveChats,
-	getStoredNotifications,
+	useGetAllNotifications,
+} from "@/server/actions/utils/useUtils";
+import {
+	useGetAllUserChats,
+	useAcceptChat,
+} from "@/server/actions/chat/useChat";
+import {
 	markAllNotificationsAsRead,
 	markNotificationAsRead,
-	saveActiveChats,
 	updateNotificationStatus,
 } from "@/constants/data";
 import { showToast } from "@/lib/utils";
 import { debounce } from "lodash";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo } from "react";
 import { useInView } from "react-intersection-observer";
 import { useNavigate } from "react-router-dom";
 
@@ -60,33 +63,17 @@ function Notifications() {
 		error,
 	} = useGetAllNotifications();
 
-	const [storedNotifs, setStoredNotifs] = useState<NotificationType[]>(() =>
-		getStoredNotifications(),
-	);
+	const { data: userChats = [] } = useGetAllUserChats();
+	const { mutateAsync: acceptChatMutation } = useAcceptChat();
 
-	useEffect(() => {
-		const handleUpdate = () => {
-			setStoredNotifs(getStoredNotifications());
-		};
-		window.addEventListener("feelinz_notifications_updated", handleUpdate);
-		return () =>
-			window.removeEventListener("feelinz_notifications_updated", handleUpdate);
-	}, []);
-
-	const flattenedNotifications = useMemo(
-		() => data?.pages?.flatMap((page: any) => page?.notifications) || [],
+	const notificationsList: NotificationType[] = useMemo(
+		() =>
+			data?.pages?.flatMap(
+				(page: { notifications?: NotificationType[] }) =>
+					page?.notifications || [],
+			) || [],
 		[data],
 	);
-
-	const isUsingFallback =
-		isError || (!isLoading && flattenedNotifications.length === 0);
-
-	const notificationsList: NotificationType[] = useMemo(() => {
-		if (isUsingFallback) {
-			return storedNotifs;
-		}
-		return flattenedNotifications;
-	}, [isUsingFallback, storedNotifs, flattenedNotifications]);
 
 	const debouncedFetchNextPage = useMemo(
 		() => debounce(fetchNextPage, 300),
@@ -94,20 +81,14 @@ function Notifications() {
 	);
 
 	useEffect(() => {
-		if (inView && hasNextPage && !isFetchingNextPage && !isUsingFallback) {
+		if (inView && hasNextPage && !isFetchingNextPage) {
 			debouncedFetchNextPage();
 		}
-	}, [
-		inView,
-		hasNextPage,
-		isFetchingNextPage,
-		debouncedFetchNextPage,
-		isUsingFallback,
-	]);
+	}, [inView, hasNextPage, isFetchingNextPage, debouncedFetchNextPage]);
 
 	const { emptyState } = useEmptyState({
 		data: notificationsList,
-		isError: isUsingFallback ? false : isError,
+		isError,
 		error,
 		noResultTitle: "No Notifications",
 		noResultSubText: "You have no notifications",
@@ -164,11 +145,10 @@ function Notifications() {
 	);
 
 	const handleAcceptRequest = useCallback(
-		(post: NotificationType) => {
+		async (post: NotificationType) => {
 			markNotificationAsRead(post?.id);
 			const chatId = post?.data?.chat_id || `chat-disc-${Date.now()}`;
-			const activeChats = getActiveChats();
-			const activeCount = activeChats.filter(
+			const activeCount = userChats.filter(
 				(c) => c.status === "active",
 			).length;
 
@@ -186,35 +166,10 @@ function Notifications() {
 				return;
 			}
 
-			const existingIndex = activeChats.findIndex((c) => c.chat_id === chatId);
-			if (existingIndex >= 0) {
-				const updated = [...activeChats];
-				updated[existingIndex] = {
-					...updated[existingIndex],
-					status: "active",
-					is_consented: true,
-				};
-				saveActiveChats(updated);
-			} else {
-				const newChat: UserChats = {
-					chat_id: chatId,
-					other_user: {
-						id: post?.data?.sender_id || "usr-disc-001",
-						name: post?.data?.sender_name || "Someone",
-						first_name: post?.data?.sender_name?.split(" ")[0] || "Someone",
-						occupation: post?.data?.sender_occupation || "Creative director",
-						location: "Lagos, Nigeria",
-						avatar:
-							post?.data?.sender_avatar ||
-							"https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&q=80",
-					},
-					last_message: post?.data?.content || "Hello! Let's connect.",
-					status: "active",
-					expires_at: new Date(Date.now() + 48 * 60 * 60 * 1000).toISOString(),
-					is_consented: true,
-					created_at: new Date().toISOString(),
-				};
-				saveActiveChats([newChat, ...activeChats]);
+			try {
+				await acceptChatMutation({ chat_id: chatId });
+			} catch (err) {
+				void err;
 			}
 
 			updateNotificationStatus(post?.id, "accepted");
@@ -224,7 +179,7 @@ function Notifications() {
 			);
 			navigate(`/chat/${chatId}`);
 		},
-		[navigate],
+		[navigate, userChats, acceptChatMutation],
 	);
 
 	const handleDismissRequest = useCallback((post: NotificationType) => {
@@ -248,7 +203,7 @@ function Notifications() {
 				</p>
 			</div>
 
-			{isLoading && !isUsingFallback ? (
+			{isLoading && notificationsList.length === 0 ? (
 				<div className="flex-column gap-3 mt-4">
 					{Array.from({ length: 3 }).map((_, idx) => (
 						<NotificationSkeleton key={idx} />
@@ -468,15 +423,13 @@ function Notifications() {
 						})}
 					</ul>
 
-					{!isUsingFallback && (
-						<div ref={ref}>
-							{isFetchingNextPage && (
-								<div className="w-full py-3 flex justify-center">
-									<LoadMoreIcon className="size-6 animate-spin" />
-								</div>
-							)}
-						</div>
-					)}
+					<div ref={ref}>
+						{isFetchingNextPage && (
+							<div className="w-full py-3 flex justify-center">
+								<LoadMoreIcon className="size-6 animate-spin" />
+							</div>
+						)}
+					</div>
 				</div>
 			)}
 		</section>

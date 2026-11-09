@@ -28,7 +28,6 @@ import advancedFormat from "dayjs/plugin/advancedFormat";
 import CustomButton from "@/components/reuseables/CustomButton";
 import useHandleImageUpload from "@/hooks/useHandleImageUpload";
 import images from "@/constants/images";
-import { mockUserMedia } from "@/constants/data";
 
 dayjs.extend(advancedFormat);
 
@@ -54,21 +53,14 @@ function Media({ isMyProfile }: Props) {
 		const fetchedMedia: MediaType[] = Array.isArray(data?.data)
 			? data.data
 			: [];
-		const userMedia: MediaType[] = [];
-
-		if (fetchedMedia.length > 0) {
-			userMedia.push(...fetchedMedia);
-		} else if (isMyProfile || !user_id) {
-			userMedia.push(...mockUserMedia);
-		}
-
+		const userMedia: MediaType[] = fetchedMedia;
 		const canAddMedia = userMedia.length < 5;
 
 		return {
 			userMedia,
 			canAddMedia,
 		};
-	}, [data?.data, isMyProfile, user_id]);
+	}, [data?.data]);
 
 	const { handleUploadImage } = useHandleImageUpload({
 		apiCallback: async (file) => {

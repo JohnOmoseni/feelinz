@@ -13,11 +13,7 @@ import { ReactionSkeleton } from "@/components/fallback/SkeletonLoader";
 import useEmptyState from "@/hooks/useEmptyState";
 import useUser from "@/hooks/useUser";
 import ReactionActions from "./ReactionActions";
-import {
-	getHiddenReactionIds,
-	mockUserReactions,
-	toggleHideReaction,
-} from "@/constants/data";
+import { getHiddenReactionIds, toggleHideReaction } from "@/constants/data";
 import { showToast } from "@/lib/utils";
 
 function Reactions({ isMyProfile }: { isMyProfile: boolean }) {
@@ -83,12 +79,7 @@ function Reactions({ isMyProfile }: { isMyProfile: boolean }) {
 			(page: { data?: { data?: ReactionType[] } }) => page?.data?.data || [],
 		) || [];
 
-	const flattenedReactions =
-		apiReactions.length > 0
-			? apiReactions
-			: isMyProfile || !user_id
-				? mockUserReactions
-				: [];
+	const flattenedReactions = apiReactions;
 
 	const { emptyState } = useEmptyState({
 		data: flattenedReactions,

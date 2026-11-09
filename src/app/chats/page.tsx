@@ -8,7 +8,6 @@ import {
 import { setChatLog } from "@/redux/features/chatSlice";
 import { useAppDispatch } from "@/types";
 import { useParams } from "react-router-dom";
-import { getActiveChats, getStoredChatMessages } from "@/constants/data";
 
 import ChatListing from "./chat-listing";
 import ConversationView from "./conversation-view";
@@ -27,23 +26,7 @@ function ChatPage() {
 		error,
 	} = useGetAllUserChats();
 
-	const [storedChats, setStoredChats] = useState<UserChats[]>(() =>
-		getActiveChats(),
-	);
-
-	useEffect(() => {
-		const handleUpdate = () => {
-			setStoredChats(getActiveChats());
-		};
-		window.addEventListener("feelinz_chats_updated", handleUpdate);
-		return () =>
-			window.removeEventListener("feelinz_chats_updated", handleUpdate);
-	}, []);
-
-	const chats = useMemo(() => {
-		if (apiChats && apiChats.length > 0) return apiChats;
-		return storedChats;
-	}, [apiChats, storedChats]);
+	const chats = useMemo(() => apiChats || [], [apiChats]);
 
 	const computedChatIndex = useMemo(() => {
 		if (chat_id && chats.length > 0) {
@@ -54,7 +37,8 @@ function ChatPage() {
 		return retrieved ? parseInt(retrieved, 10) : 0;
 	}, [chat_id, chats]);
 
-	const [activeChatIndex, setActiveChatIndex] = useState<number>(computedChatIndex);
+	const [activeChatIndex, setActiveChatIndex] =
+		useState<number>(computedChatIndex);
 
 	useEffect(() => {
 		setActiveChatIndex(computedChatIndex);
@@ -72,35 +56,7 @@ function ChatPage() {
 	const { data: apiChatMessages = [], isLoading: isFetchingChatMsgs } =
 		useGetUserChatMessages(activeChat?.chat_id || "");
 
-	const [storedMessages, setStoredMessages] = useState<MessageResponseType[]>(
-		() => (activeChat?.chat_id ? getStoredChatMessages(activeChat.chat_id) : []),
-	);
-
-	useEffect(() => {
-		if (activeChat?.chat_id) {
-			setStoredMessages(getStoredChatMessages(activeChat.chat_id));
-		}
-	}, [activeChat?.chat_id]);
-
-	useEffect(() => {
-		const handleMsgUpdate = () => {
-			if (activeChat?.chat_id) {
-				setStoredMessages(getStoredChatMessages(activeChat.chat_id));
-			}
-		};
-		window.addEventListener("feelinz_msgs_updated", handleMsgUpdate);
-		return () =>
-			window.removeEventListener("feelinz_msgs_updated", handleMsgUpdate);
-	}, [activeChat?.chat_id]);
-
-	const chatMessages = useMemo(() => {
-		if (apiChatMessages && apiChatMessages.length > 0) return apiChatMessages;
-		if (activeChat?.chat_id) {
-			const fallback = getStoredChatMessages(activeChat.chat_id);
-			if (fallback.length > 0) return fallback;
-		}
-		return storedMessages;
-	}, [apiChatMessages, storedMessages, activeChat?.chat_id]);
+	const chatMessages = useMemo(() => apiChatMessages || [], [apiChatMessages]);
 	const hasUserChatMessagesFetched = useRef(false);
 
 	useEffect(() => {

@@ -1,13 +1,12 @@
 import { PostSkeleton } from "@/components/fallback/SkeletonLoader";
 import { debounce } from "lodash";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo } from "react";
 import { useInView } from "react-intersection-observer";
 import { useGetAllBookmarks } from "@/server/actions/utils/useUtils";
 import { LoadMoreIcon } from "@/constants/icons";
 import BackArrow from "@/components/reuseables/BackArrow";
 import useEmptyState from "@/hooks/useEmptyState";
 import Post from "@/app/_components/Post";
-import { getStoredBookmarks } from "@/constants/data";
 
 const Bookmarks = () => {
 	const { ref, inView } = useInView({
@@ -25,38 +24,14 @@ const Bookmarks = () => {
 		error,
 	} = useGetAllBookmarks();
 
-	const [storedBookmarks, setStoredBookmarks] = useState(() =>
-		getStoredBookmarks(),
-	);
-
-	useEffect(() => {
-		const handleBookmarksUpdate = () => {
-			setStoredBookmarks(getStoredBookmarks());
-		};
-		window.addEventListener("feelinz_bookmarks_updated", handleBookmarksUpdate);
-		return () =>
-			window.removeEventListener(
-				"feelinz_bookmarks_updated",
-				handleBookmarksUpdate,
-			);
-	}, []);
-
 	const bookmarksList = useMemo(() => {
-		const apiBookmarks =
+		return (
 			data?.pages.flatMap(
-				(page: any) => page.data?.data ?? page.data ?? [],
-			) ?? [];
-
-		if (apiBookmarks.length > 0) {
-			return apiBookmarks;
-		}
-
-		if (isError || (!isLoading && (!data || apiBookmarks.length === 0))) {
-			return storedBookmarks;
-		}
-
-		return [];
-	}, [data, isError, isLoading, storedBookmarks]);
+				(page: PaginatedResponse) =>
+					page.data?.data ?? (page.data as unknown as ArticleType[]) ?? [],
+			) ?? []
+		);
+	}, [data]);
 
 	const debouncedFetchNextPage = useMemo(
 		() => debounce(fetchNextPage, 300),
@@ -69,17 +44,9 @@ const Bookmarks = () => {
 		}
 	}, [inView, hasNextPage, isFetchingNextPage, debouncedFetchNextPage]);
 
-	const isUsingFallback =
-		!isLoading &&
-		bookmarksList.length > 0 &&
-		(isError ||
-			!data ||
-			data.pages.flatMap((p: any) => p.data?.data ?? p.data ?? []).length ===
-				0);
-
 	const { emptyState } = useEmptyState({
 		data: bookmarksList,
-		isError: isUsingFallback ? false : isError,
+		isError,
 		error,
 		noResultTitle: "No Bookmarks",
 		noResultSubText: "You haven't bookmarked any article yet",
@@ -105,7 +72,7 @@ const Bookmarks = () => {
 			) : (
 				<>
 					<ul className="mt-2 flex-column gap-6 lg:gap-8 w-full">
-						{bookmarksList.map((post: any) => (
+						{bookmarksList.map((post: ArticleType) => (
 							<Post post={post} key={post.id} />
 						))}
 					</ul>

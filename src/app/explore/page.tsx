@@ -5,13 +5,7 @@ import {
 	useGetAllChannels,
 } from "@/server/actions/explore/useExplore";
 import { useInView } from "react-intersection-observer";
-import {
-	Suspense,
-	useCallback,
-	useContext,
-	useEffect,
-	useMemo,
-} from "react";
+import { Suspense, useCallback, useContext, useEffect, useMemo } from "react";
 import { parseAsString, useQueryState } from "nuqs";
 import { useDebounce } from "@/hooks/useDebounce";
 import { setPosts } from "@/redux/features/postSlice";
@@ -20,7 +14,6 @@ import { debounce } from "lodash";
 import { ScrollContext } from "@/components/layouts/DashboardLayout";
 import Search from "@/components/reuseables/Search";
 import Post from "../_components/Post";
-import { mockArticles, mockChannels } from "@/constants/data";
 import {
 	Select,
 	SelectContent,
@@ -54,7 +47,6 @@ function ExploreContent() {
 		hasNextPage,
 		isFetchingNextPage,
 		isLoading,
-		isError,
 		refetch,
 	} = useGetAllArticles({ searchValue: debouncedSearch });
 	const { data: channelsData } = useGetAllChannels();
@@ -64,23 +56,17 @@ function ExploreContent() {
 			data?.pages.flatMap(
 				(page: PaginatedResponse) => page?.data?.data ?? [],
 			) ?? [];
-		let articles: ArticleType[] = [];
+		let articles: ArticleType[] = apiArticles;
 
-		if (apiArticles.length > 0) {
-			articles = apiArticles;
-		} else if (isError || (!isLoading && (!data || apiArticles.length === 0))) {
-			if (!debouncedSearch) {
-				articles = mockArticles;
-			} else {
-				const query = debouncedSearch.toLowerCase();
-				articles = mockArticles.filter(
-					(art) =>
-						art.title.toLowerCase().includes(query) ||
-						art.caption.toLowerCase().includes(query) ||
-						art.content.toLowerCase().includes(query) ||
-						art.channel.name.toLowerCase().includes(query),
-				);
-			}
+		if (debouncedSearch) {
+			const query = debouncedSearch.toLowerCase();
+			articles = articles.filter(
+				(art) =>
+					art.title.toLowerCase().includes(query) ||
+					art.caption.toLowerCase().includes(query) ||
+					art.content.toLowerCase().includes(query) ||
+					art.channel?.name?.toLowerCase().includes(query),
+			);
 		}
 
 		if (channelParam && channelParam !== "all") {
@@ -90,26 +76,15 @@ function ExploreContent() {
 		}
 
 		return articles;
-	}, [data, isError, isLoading, debouncedSearch, channelParam]);
+	}, [data, debouncedSearch, channelParam]);
 
 	const availableChannels = useMemo(() => {
 		const channelsMap = new Map<string, { id: number; name: string }>();
-		const baseChannels =
-			Array.isArray(channelsData) && channelsData.length > 0
-				? channelsData
-				: mockChannels;
+		const baseChannels = Array.isArray(channelsData) ? channelsData : [];
 
 		baseChannels.forEach((ch) =>
 			channelsMap.set(String(ch.id), { id: ch.id, name: ch.name }),
 		);
-		mockArticles.forEach((art) => {
-			if (art.channel?.id) {
-				channelsMap.set(String(art.channel.id), {
-					id: art.channel.id,
-					name: art.channel.name,
-				});
-			}
-		});
 		return Array.from(channelsMap.values());
 	}, [channelsData]);
 

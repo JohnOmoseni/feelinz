@@ -8,7 +8,6 @@ import { useAppDispatch, useAppSelector } from "@/types";
 import { setChatLog } from "@/redux/features/chatSlice";
 import { useAuth } from "@/context/AuthContext";
 import { ReportForm } from "./chat-header";
-import { mockDiscoveryProfiles } from "@/constants/data";
 import { formatRemainingChatCountdown } from "@/lib";
 import echo from "@/lib/pusher";
 import Chat from "./chat";
@@ -141,13 +140,6 @@ function ConversationView({ activeChat, chatMessages }: ConversationViewProps) {
 		const directGender = (activeChat?.other_user as { gender?: string })
 			?.gender;
 		if (directGender) return directGender.toLowerCase();
-
-		const foundProfile = mockDiscoveryProfiles.find(
-			(p) =>
-				p.id === activeChat?.other_user?.id ||
-				p.userId === activeChat?.other_user?.id,
-		);
-		if (foundProfile?.gender) return foundProfile.gender.toLowerCase();
 
 		if (user?.gender) {
 			return user.gender.toLowerCase() === "female" ? "male" : "female";

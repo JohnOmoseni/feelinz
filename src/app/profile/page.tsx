@@ -34,11 +34,6 @@ import CustomButton from "@/components/reuseables/CustomButton";
 import useCheckActiveChats from "@/hooks/useCheckActiveChats";
 import useHandleImageUpload from "@/hooks/useHandleImageUpload";
 import PublicProfileView from "./public-profile-view";
-import {
-	mockDiscoveryProfiles,
-	mockUser,
-	mockUserChats,
-} from "@/constants/data";
 import { getFullName } from "@/lib";
 
 function ProfileContent() {
@@ -67,44 +62,15 @@ function ProfileContent() {
 		error: ownError,
 	} = useGetUserProfile();
 
-	const mockConnectedUser = useMemo(() => {
-		if (!isConnectedView) return null;
-		const foundInDiscovery = mockDiscoveryProfiles.find(
-			(p) => p.id === user_id || p.userId === user_id,
-		);
-		if (foundInDiscovery) return foundInDiscovery;
-
-		const foundInChats = mockUserChats.find(
-			(c) => c.other_user.id === user_id || c.chat_id === chat_id,
-		);
-		if (foundInChats) {
-			return {
-				id: foundInChats.other_user.id,
-				first_name: foundInChats.other_user.first_name,
-				last_name: foundInChats.other_user.name.split(" ")[1] || "",
-				occupation: foundInChats.other_user.occupation,
-				avatar: foundInChats.other_user.avatar,
-				gender:
-					(foundInChats.other_user as { gender?: string })?.gender || "female",
-			} as Partial<UserType>;
-		}
-		return null;
-	}, [isConnectedView, user_id, chat_id]);
-
-	const fallbackOwnUser = useMemo(
-		() => (userInfo || mockUser) as UserType,
-		[userInfo],
-	);
-
 	const userProfile = isConnectedView
-		? thirdUserProfile || mockConnectedUser
-		: ownUserProfile || fallbackOwnUser;
+		? thirdUserProfile
+		: ownUserProfile || (userInfo as UserType);
 	const isLoading = isConnectedView
-		? isThirdLoading && !mockConnectedUser
-		: isOwnLoading && !ownUserProfile && !fallbackOwnUser;
+		? isThirdLoading
+		: isOwnLoading && !userInfo;
 	const isError = isConnectedView
-		? isThirdError && !mockConnectedUser
-		: isOwnError && !ownUserProfile && !fallbackOwnUser;
+		? isThirdError
+		: isOwnError && !userInfo;
 	const error = isConnectedView ? thirdError : ownError;
 
 	const isMyProfile = useMemo(() => !isConnectedView, [isConnectedView]);
@@ -122,12 +88,7 @@ function ProfileContent() {
 
 	const isPublicProfileView = isConnectedView || isOwnPublicView;
 
-	const resolvedProfile = useMemo(() => {
-		if (isConnectedView) {
-			return userProfile || mockConnectedUser;
-		}
-		return userProfile || fallbackOwnUser;
-	}, [isConnectedView, userProfile, mockConnectedUser, fallbackOwnUser]);
+	const resolvedProfile = userProfile;
 
 	const { state } = useLocation();
 	const newChatRequest = state?.newChatRequest;
@@ -237,8 +198,16 @@ function ProfileContent() {
 	});
 
 	if (isPublicProfileView) {
-		if (isLoading && !mockConnectedUser && !userInfo) {
+		if (isLoading) {
 			return <ProfileHeaderSkeleton />;
+		}
+
+		if (!resolvedProfile || emptyState) {
+			return (
+				<div className="page-container flex items-center justify-center min-h-[60vh]">
+					{emptyState}
+				</div>
+			);
 		}
 
 		return (
@@ -253,6 +222,14 @@ function ProfileContent() {
 
 	if (isLoading) {
 		return <ProfileHeaderSkeleton />;
+	}
+
+	if (!resolvedProfile || emptyState) {
+		return (
+			<div className="page-container flex items-center justify-center min-h-[60vh]">
+				{emptyState}
+			</div>
+		);
 	}
 
 	return (

@@ -1,11 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import images from "@/constants/images";
-import {
-	defaultMockViews,
-	getHiddenReactionIds,
-	PublicViewItem,
-} from "@/constants/data";
+import { getHiddenReactionIds, PublicViewItem } from "@/constants/data";
 import { useGetUserReactions } from "@/server/actions/profile/useProfile";
 
 interface PublicProfileViewProps {
@@ -71,7 +67,7 @@ export default function PublicProfileView({
 						: ""),
 			}));
 		} else {
-			rawViews = defaultMockViews;
+			rawViews = [];
 		}
 
 		return rawViews.filter((view) => !hiddenIds.includes(view.id));

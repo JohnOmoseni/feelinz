@@ -4,7 +4,7 @@ import {
 	useKnowMore,
 } from "@/server/actions/home/useHome";
 import { useAppDispatch } from "@/types";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { setCurrentHomeScreen } from "@/redux/features/appSlice";
 import { useNavigate } from "react-router-dom";
 import { useTimer } from "@/context/TimerContext";
@@ -17,50 +17,23 @@ import useEmptyState from "@/hooks/useEmptyState";
 import CustomIcon from "@/components/reuseables/CustomIcon";
 import CustomSubmit from "@/components/reuseables/CustomSubmit";
 import images from "@/constants/images";
-import {
-	DEFAULT_COUNTER,
-	getActiveChats,
-	getStoredNotifications,
-	mockDiscoveryProfiles,
-	saveActiveChats,
-	saveStoredNotifications,
-} from "@/constants/data";
-import useUser from "@/hooks/useUser";
+import { DEFAULT_COUNTER } from "@/constants/data";
 import { PickLoader } from "@/components/fallback/SkeletonLoader";
 
 const FabulousThree = () => {
-	const { userInfo } = useUser();
 	const dispatch = useAppDispatch();
 	const navigate = useNavigate();
 	const {
-		data: profiles = mockDiscoveryProfiles,
+		data: profiles = [],
+		isLoading,
 		isError,
 		error,
 	} = useGetMatchingFive();
 	const { data: fetchedChats } = useGetAllUserChats();
-
-	const [userChats, setUserChats] = useState<UserChats[]>(() => {
-		if (fetchedChats && fetchedChats.length > 0) return fetchedChats;
-		return getActiveChats();
-	});
-
-	useEffect(() => {
-		if (fetchedChats && fetchedChats.length > 0) {
-			setUserChats(fetchedChats);
-		}
-	}, [fetchedChats]);
-
-	useEffect(() => {
-		const handleChatsUpdate = () => {
-			setUserChats(getActiveChats());
-		};
-		window.addEventListener("feelinz_chats_updated", handleChatsUpdate);
-		return () =>
-			window.removeEventListener("feelinz_chats_updated", handleChatsUpdate);
-	}, []);
+	const userChats = useMemo(() => fetchedChats || [], [fetchedChats]);
 
 	const activeChatsCount = userChats.filter(
-		(chat) => chat.status !== "expired",
+		(chat: UserChats) => chat.status !== "expired",
 	).length;
 	const isTwoSlotsFull = activeChatsCount >= 2;
 	// const activeChatsCount = userInfo?.active_chats ?? userChats.length;
@@ -147,71 +120,10 @@ const FabulousThree = () => {
 
 			const chatId =
 				profile.chat_id || `chat-disc-${profile.id.replace("usr-disc-", "")}`;
-			const displayName =
-				profile.first_name ||
-				(profile as { name?: string }).name?.split(" ")[0] ||
-				"Amara";
-
-			const existingChats = getActiveChats();
-			const alreadyExists = existingChats.some(
-				(c) => c.chat_id === chatId || c.other_user.id === profile.id,
-			);
-
-			if (!alreadyExists) {
-				const newChat: UserChats = {
-					chat_id: chatId,
-					status: "pending",
-					is_consented: false,
-					last_message: "",
-					created_at: new Date().toISOString(),
-					expires_at: new Date(Date.now() + 48 * 60 * 60 * 1000).toISOString(),
-					other_user: {
-						id: profile.id,
-						name: displayName,
-						first_name: displayName,
-						occupation: profile.occupation || "",
-						location:
-							(profile as { location?: string }).location || "Lagos, Nigeria",
-						avatar: profile.avatar || profile.selfie || "",
-					},
-				};
-				saveActiveChats([newChat, ...existingChats]);
-
-				const senderName =
-					userInfo?.first_name ||
-					(userInfo as { name?: string })?.name ||
-					"Tobi";
-				const notifications = getStoredNotifications();
-				const newNotif: NotificationType = {
-					id: `notif-${Date.now()}`,
-					type: "new_chat_request",
-					notifiable_type: "App\\Models\\User",
-					notifiable_id: profile.id,
-					data: {
-						type: "new_chat_request",
-						chat_id: chatId,
-						sender_id: userInfo?.id || "usr-auth-001",
-						sender_name: senderName,
-						message: `${senderName} sent you a message.`,
-						content: "",
-						article_id: "",
-					},
-					read_at: null,
-					created_at: new Date().toISOString(),
-					updated_at: new Date().toISOString(),
-				};
-				saveStoredNotifications([newNotif, ...notifications]);
-			}
-
-			if (typeof window !== "undefined") {
-				if (!localStorage.getItem(`feelinz_msgs_${chatId}`)) {
-					localStorage.setItem(`feelinz_msgs_${chatId}`, JSON.stringify([]));
-				}
-			}
 
 			navigate(`/chat/${chatId}`);
 		},
-		[isTwoSlotsFull, knowMoreMutation, userInfo, navigate],
+		[isTwoSlotsFull, knowMoreMutation, navigate],
 	);
 
 	const { emptyState } = useEmptyState({
@@ -223,7 +135,7 @@ const FabulousThree = () => {
 		noResultSubText: "Try again later",
 	});
 
-	if (false) {
+	if (isLoading) {
 		return (
 			<div className="page-container !py-4">
 				<div className="flex-column gap-5 w-full pb-6">
@@ -263,7 +175,7 @@ const FabulousThree = () => {
 									Boolean(profile.chat_id) ||
 									Boolean(
 										userChats.some(
-											(chat) =>
+											(chat: UserChats) =>
 												chat.other_user?.id === profile.id &&
 												chat.status !== "expired",
 										),
