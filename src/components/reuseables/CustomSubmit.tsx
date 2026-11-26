@@ -25,7 +25,7 @@ function CustomSubmit({
 				containerStyles,
 				!handleClose
 					? "row-flex w-4/5 mx-auto"
-					: "w-full flex flex-col-reverse min-[500px]:grid grid-cols-[1fr_1fr] "
+					: "w-full flex flex-col-reverse min-[500px]:grid grid-cols-[1fr_1fr] ",
 			)}
 		>
 			{handleClose && (
@@ -41,9 +41,10 @@ function CustomSubmit({
 
 			<CustomButton
 				title={actionText}
+				type="submit"
+				variant={"accent"}
 				disabled={isLoading}
 				isLoading={isLoading}
-				type="submit"
 				onClick={handleSubmit}
 				className="flex-1 max-[500px]:order-1 w-full"
 			/>

@@ -4,19 +4,21 @@ import { FC, useRef } from "react";
 import ClipLoader from "react-spinners/ClipLoader";
 
 const buttonVariants = cva(
-	"row-flex max-[400px]:text-sm sm:whitespace-nowrap leading-4 rounded-md font-semibold capitalize tracking-wide subpixel-antialiased shadow-sm filter transition duration-150 active:translate-y-0.5 active:brightness-90 disabled:cursor-not-allowed  [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+	"row-flex text-sm sm:whitespace-nowrap leading-4 rounded-xl font-semibold capitalize tracking-wide subpixel-antialiased shadow-sm filter transition duration-150 active:translate-y-0.5 active:brightness-90 disabled:border-none disabled:cursor-not-allowed [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 gap-2 cursor-pointer",
+
 	{
 		variants: {
 			variant: {
 				default:
-					"w-max sm:min-w-[150px] bg-secondary text-white hover:brightness-75 disabled:border-none disabled:opacity-70",
+					"w-max sm:min-w-[150px] bg-secondary text-secondary-foreground hover:brightness-75 hover:opacity-90 active:scale-[0.99] disabled:opacity-70",
 				outline:
-					"border border-input-100 text-foreground disabled:opacity-70 disabled:pointer-events-none",
-				accent: "bg-accent text-foreground w-max",
-				badge: "bg-secondary rounded-full text-white w-max",
+					"border border-input-100 text-foreground disabled:opacity-75 hover:opacity-75 disabled:pointer-events-none",
+				accent:
+					"w-max bg-accent text-foreground border border-amber-600 active:scale-[0.99] disabled:opacity-70",
+				badge: "bg-secondary rounded-full text-secondary-foreground w-max",
 			},
 			size: {
-				default: "max-h-11 py-2.5 sm:py-3 px-6",
+				default: "max-h-11 py-2.5 sm:py-3 px-4",
 				badge: "py-2.5 px-6",
 				sm: "px-3 px-2.5",
 				lg: "md:py-4 2xl:h-12",
@@ -75,25 +77,25 @@ const CustomButton: FC<ButtonProps> = ({
 				"transition-transform duration-100",
 			)}
 		>
-				{isLoading ? (
-					<ClipLoader
-						size={20}
-						color="white"
-						aria-label="Loading"
-						data-testid="loader"
-						className={cn(
-							"row-flex text-white",
-							variant === "outline" && "invert",
-						)}
-					/>
-				) : (
-					<>
-						{Icon && dir === "left" && <Icon className="size-5 text-white " />}
-						{title}
-						{Icon && dir === "right" && <Icon className="size-5 text-white" />}
-					</>
-				)}
-			</button>
+			{isLoading ? (
+				<ClipLoader
+					size={20}
+					color="white"
+					aria-label="Loading"
+					data-testid="loader"
+					className={cn(
+						"row-flex text-white",
+						variant === "outline" && "invert",
+					)}
+				/>
+			) : (
+				<>
+					{Icon && dir === "left" && <Icon className="size-5 text-white " />}
+					{title}
+					{Icon && dir === "right" && <Icon className="size-5 text-white" />}
+				</>
+			)}
+		</button>
 	);
 };
 

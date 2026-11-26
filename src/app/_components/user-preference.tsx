@@ -17,7 +17,6 @@ import { InferType } from "yup";
 import { UserPreferenceSchema } from "@/schema/validation";
 import { getLocationValue } from "@/lib";
 import { cn } from "@/lib/utils";
-import { Loader2 } from "lucide-react";
 import CustomSubmit from "@/components/reuseables/CustomSubmit";
 
 const minDistance = 5;
@@ -85,25 +84,6 @@ export const UserPreferenceForm = ({
 		<FormWrapper
 			containerStyles="max-w-full px-0.5 pt-2"
 			footerSection={
-				// <div className="flex flex-col gap-2 pt-3 w-full">
-				// 	<button
-				// 		type="submit"
-				// 		disabled={isPending}
-				// 		className="w-full rounded-xl bg-accent text-foreground font-semibold py-3 px-4 text-sm sm:text-base transition hover:opacity-95 active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer"
-				// 	>
-				// 		{isPending && <Loader2 className="size-4 animate-spin" />}
-				// 		<span>Apply</span>
-				// 	</button>
-				// 	<button
-				// 		type="button"
-				// 		onClick={closeModal}
-				// 		disabled={isPending}
-				// 		className="w-full py-2 text-sm font-semibold text-foreground hover:opacity-75 transition cursor-pointer disabled:opacity-50"
-				// 	>
-				// 		Go Back
-				// 	</button>
-				// </div>
-
 				<CustomSubmit
 					actionText="Apply"
 					cancelText="Go back"
@@ -161,41 +141,6 @@ export const UserPreferenceForm = ({
 				onChange={(value: string) => {
 					setFieldValue("location", value);
 				}}
-			/>
-
-			<CustomFormField
-				fieldType={FormFieldType.SKELETON}
-				name="religion"
-				errors={errors}
-				onBlur={handleBlur}
-				touched={touched}
-				renderSkeleton={() => (
-					<div className="flex flex-col gap-2">
-						<Label className="labelStyles">Faith</Label>
-						<div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-							{religions_preference.map((item) => {
-								const isSelected = values.religion === item.value;
-								return (
-									<button
-										key={item.value}
-										type="button"
-										onClick={() =>
-											setFieldValue("religion", isSelected ? "" : item.value)
-										}
-										className={cn(
-											"rounded-lg border px-3 py-2 text-xs sm:text-sm font-medium transition cursor-pointer",
-											isSelected
-												? "bg-accent text-foreground border-accent font-semibold"
-												: "bg-background text-foreground border-border hover:bg-background-subtle",
-										)}
-									>
-										{item.label}
-									</button>
-								);
-							})}
-						</div>
-					</div>
-				)}
 			/>
 
 			<CustomFormField
@@ -257,7 +202,7 @@ export const UserPreferenceForm = ({
 											)
 										}
 										className={cn(
-											"rounded-lg border px-3 py-2 text-xs sm:text-sm font-medium transition cursor-pointer",
+											"rounded-lg border px-3 py-2 text-[13px] sm:text-sm font-medium transition cursor-pointer",
 											isSelected
 												? "bg-accent text-foreground border-accent font-semibold"
 												: "bg-background text-foreground border-border hover:bg-background-subtle",
