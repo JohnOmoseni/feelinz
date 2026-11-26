@@ -28,6 +28,7 @@ interface UserPreferenceType {
 	education: string | null;
 	zodiac: string | null;
 	faith: string | null;
+	social_temperament?: string | null;
 	is_verified: number;
 	created_at: string;
 	updated_at: string;

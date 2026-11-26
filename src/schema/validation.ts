@@ -79,6 +79,7 @@ export const UserPreferenceSchema = yup.object().shape({
 			"Invalid zodiac sign",
 		),
 	religion: yup.string().optional(),
+	social_temperament: yup.string().optional(),
 });
 
 export const EditBioSchema = yup.object().shape({

@@ -45,6 +45,7 @@ function UserInfo() {
 		handleChange,
 		handleSubmit,
 		setFieldValue,
+		setFieldTouched,
 	} = useFormik<ProfileFormValues>({
 		initialValues: {
 			firstName: userInfo?.first_name || "",
@@ -86,10 +87,12 @@ function UserInfo() {
 										<DatePicker
 											value={parseDob(values.dob)?.toDate() ?? null}
 											endYear={dayjs().subtract(18, "year").year()}
+											maxDate={dayjs().startOf("day").subtract(18, "year").toDate()}
 											onChange={(date: Date) => {
 												const parsed = dayjs(date);
 												if (!parsed.isValid()) return;
-												setFieldValue("dob", parsed.format("DD-MM-YYYY"));
+												setFieldTouched("dob", true, false);
+												setFieldValue("dob", parsed.format("DD-MM-YYYY"), true);
 											}}
 										/>
 									</div>
@@ -114,7 +117,7 @@ function UserInfo() {
 								value: values.gender,
 								placeholder: "Select Gender",
 							}}
-							onChange={(value: any) => {
+							onChange={(value: string) => {
 								setFieldValue("gender", value);
 							}}
 							selectList={genders}

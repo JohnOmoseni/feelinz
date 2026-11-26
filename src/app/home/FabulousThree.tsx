@@ -514,7 +514,7 @@ const CuteButton = ({
 			className={cn(
 				"row-flex gap-2 rounded-xl py-3 px-4 text-sm sm:text-base font-semibold transition active:scale-[0.99]",
 				isHearted
-					? "bg-amber-200 ring-1 text-white ring-accent"
+					? "bg-amber-200 ring-1 text-foreground ring-accent"
 					: "bg-amber-100/80 text-foreground hover:bg-amber-200/70",
 			)}
 		>
@@ -523,7 +523,7 @@ const CuteButton = ({
 				iconSize="sm"
 				className={cn(
 					"size-4 sm:size-5",
-					isHearted ? "text-white fill-white" : "text-foreground",
+					isHearted ? "text-foreground fill-foreground" : "text-foreground",
 				)}
 			/>
 			<span>Cute</span>

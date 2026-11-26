@@ -3,37 +3,30 @@ import CustomFormField, {
 } from "@/components/forms/CustomFormField";
 import FormWrapper from "@/components/forms/FormWrapper";
 import { Modal } from "@/components/ui/components/Modal";
+import { MobileSheet } from "@/components/ui/components/MobileSheet";
 import { useFormik } from "formik";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { parseAsStringLiteral, useQueryState } from "nuqs";
-import {
-	genders,
-	location_preference,
-	religions_preference,
-	zodiac_signs,
-} from "@/constants/data";
-import { Box, Slider } from "@mui/material/";
+import { genders } from "@/constants/data";
+
 import { SelectItem } from "@/components/ui/select";
-import {
-	useGetUserPreference,
-	useMutateUserPreference,
-} from "@/server/actions/utils/useUtils";
-import { InferType } from "yup";
-import { UserPreferenceSchema } from "@/schema/validation";
+import { useGetUserPreference } from "@/server/actions/utils/useUtils";
 import { cn, showToast } from "@/lib/utils";
-import { getLocationValue } from "@/lib";
 import {
 	setBreakDuration,
 	setCurrentHomeScreen,
 } from "@/redux/features/appSlice";
 import { useAppDispatch, useAppSelector } from "@/types";
 import CustomSubmit from "@/components/reuseables/CustomSubmit";
+import { UserPreferenceForm } from "./user-preference";
 
 const MODAL_TYPES = ["take-break", "preference", "confirm"] as const;
 export type DropdownModalType = (typeof MODAL_TYPES)[number];
 
 function UserPreference() {
-	const { currentHomeScreen } = useAppSelector((state) => state.appState);
+	const { currentHomeScreen, isMobile } = useAppSelector(
+		(state) => state.appState,
+	);
 	const { data: userPreference } = useGetUserPreference();
 	const [modalParam, setModalParam] = useQueryState(
 		"modal",
@@ -66,18 +59,31 @@ function UserPreference() {
 				</div>
 			</div>
 
-			{modalParam === "preference" && (
-				<Modal
-					openModal={modalParam === "preference"}
-					setOpenModal={() => setModalParam(null)}
-					title="Partner Preferences"
-				>
-					<UserPreferenceForm
-						userPreference={userPreference}
-						closeModal={() => setModalParam(null)}
-					/>
-				</Modal>
-			)}
+			{modalParam === "preference" &&
+				(isMobile ? (
+					<MobileSheet
+						open={modalParam === "preference"}
+						onClose={() => setModalParam(null)}
+						title="Preferences"
+					>
+						<UserPreferenceForm
+							userPreference={userPreference}
+							closeModal={() => setModalParam(null)}
+						/>
+					</MobileSheet>
+				) : (
+					<Modal
+						openModal={modalParam === "preference"}
+						setOpenModal={() => setModalParam(null)}
+						title="Preferences"
+						showCloseIcon
+					>
+						<UserPreferenceForm
+							userPreference={userPreference}
+							closeModal={() => setModalParam(null)}
+						/>
+					</Modal>
+				))}
 
 			{modalParam === "take-break" && (
 				<Modal
@@ -166,196 +172,6 @@ const TakeBreakModal = ({
 	);
 };
 
-const minDistance = 5;
-
-export const UserPreferenceForm = ({
-	closeModal,
-	userPreference,
-}: {
-	userPreference?: UserPreferenceType;
-	closeModal: () => void;
-}) => {
-	const { mutateAsync: mutateUserPreference, isPending } =
-		useMutateUserPreference();
-	const [ageRange, setAgeRange] = useState<number[]>([21, 55]);
-
-	useEffect(() => {
-		setAgeRange([userPreference?.min_age || 21, userPreference?.max_age || 55]);
-	}, [userPreference]);
-
-	const handleChange = (
-		// @ts-ignore
-		event: Event,
-		newValue: number | number[],
-		activeThumb: number,
-	) => {
-		if (!Array.isArray(newValue)) return;
-
-		if (activeThumb === 0) {
-			setAgeRange([
-				Math.min(newValue[0], ageRange[1] - minDistance),
-				ageRange[1],
-			]);
-		} else {
-			setAgeRange([
-				ageRange[0],
-				Math.max(newValue[1], ageRange[0] + minDistance),
-			]);
-		}
-	};
-
-	const getAgeText = (value: number) => `${value} years`;
-
-	const onSubmit = async (values: InferType<typeof UserPreferenceSchema>) => {
-		const selectedLocation = values.location || "";
-		const data = {
-			type: userPreference ? "update" : "create",
-			min_age: ageRange[0],
-			max_age: ageRange[1],
-			location: selectedLocation,
-			city: selectedLocation,
-			state: selectedLocation,
-			zodiac: values.zodiac,
-			faith: values.religion,
-		} as any;
-
-		try {
-			const res = await mutateUserPreference(data);
-
-			if (res.status !== 200)
-				throw new Error(res?.message || "Something went wrong");
-
-			closeModal();
-		} catch (error: any) {
-			const message = error?.message || "Error updating preferences";
-			console.log("Error", message);
-		}
-	};
-
-	const initialLocationValue = getLocationValue(userPreference);
-
-	const { values, errors, touched, handleBlur, handleSubmit, setFieldValue } =
-		useFormik({
-			initialValues: {
-				age_range: "",
-				location: initialLocationValue,
-				zodiac: userPreference?.zodiac || "",
-				religion: userPreference?.faith || "",
-			},
-			validationSchema: UserPreferenceSchema,
-			onSubmit,
-			enableReinitialize: true,
-		});
-
-	return (
-		<FormWrapper
-			containerStyles="max-w-full px-1"
-			footerSection={
-				<CustomSubmit
-					actionText={`${userPreference ? "Update" : "Create"} Preferences`}
-					cancelText="Cancel"
-					isLoading={isPending}
-					handleSubmit={() => null}
-					handleClose={closeModal}
-				/>
-			}
-			onSubmit={handleSubmit}
-		>
-			<CustomFormField
-				fieldType={FormFieldType.SKELETON}
-				name="age_range"
-				errors={errors}
-				onBlur={handleBlur}
-				touched={touched}
-				renderSkeleton={() => (
-					<>
-						<p className="labelStyles">Age range</p>
-
-						<div className="w-max mx-auto mt-5 mb-4 grid grid-cols-[max-content,1fr,max-content] place-items-center gap-3 ">
-							<p className="text-base font-medium">21</p>
-							<Box
-								sx={{
-									width: { xs: 200, sm: 280 },
-									marginTop: "4px",
-									"@media (max-width: 380px)": {
-										width: 180,
-									},
-								}}
-							>
-								<Slider
-									getAriaLabel={() => "Age range"}
-									value={ageRange}
-									onChange={handleChange}
-									valueLabelDisplay="auto"
-									getAriaValueText={getAgeText}
-									disableSwap
-									min={21}
-									max={55}
-									step={1}
-								/>
-							</Box>
-							<p className="text-base font-medium">55</p>
-						</div>
-					</>
-				)}
-			/>
-
-			<CustomFormField
-				fieldType={FormFieldType.SELECT}
-				name="location"
-				label="Location/City"
-				labelStyles="labelStyles"
-				onBlur={handleBlur}
-				errors={errors}
-				touched={touched}
-				field={{
-					value: values.location,
-					placeholder: "Select Location/City",
-				}}
-				selectList={location_preference}
-				onChange={(value: any) => {
-					setFieldValue("location", value);
-				}}
-			/>
-
-			<CustomFormField
-				fieldType={FormFieldType.SELECT}
-				name="religion"
-				label="Faith"
-				labelStyles="labelStyles"
-				onBlur={handleBlur}
-				errors={errors}
-				touched={touched}
-				field={{
-					value: values.religion,
-					placeholder: "",
-				}}
-				selectList={religions_preference}
-				onChange={(value: any) => {
-					setFieldValue("religion", value);
-				}}
-			/>
-
-			<CustomFormField
-				fieldType={FormFieldType.SELECT}
-				name="zodiac"
-				label="Zodiac Sign"
-				labelStyles="labelStyles"
-				onBlur={handleBlur}
-				errors={errors}
-				touched={touched}
-				field={{
-					value: values.zodiac,
-					placeholder: "",
-				}}
-				selectList={zodiac_signs}
-				onChange={(value: any) => {
-					setFieldValue("zodiac", value);
-				}}
-			/>
-		</FormWrapper>
-	);
-};
 // @ts-ignore
 const Help = ({ closeModal }: { closeModal: () => void }) => {
 	// @ts-ignore

@@ -12,6 +12,7 @@ type StateProp = {
 	openMenu: boolean;
 	screenSize: number;
 	isNetwork: boolean;
+	isMobile: boolean;
 	isHeaderVariant: boolean;
 	selectedTab: string;
 	currentHomeScreen: HomeScreenType;
@@ -71,7 +72,8 @@ const getInitialBreakDuration = (): string | null => {
 
 const initialAppState: StateProp = {
 	openMenu: false,
-	screenSize: 0,
+	screenSize: typeof window !== "undefined" ? window.innerWidth : 0,
+	isMobile: typeof window !== "undefined" ? window.innerWidth < 768 : false,
 	isNetwork: true,
 	isHeaderVariant: false,
 	selectedTab: "explore",
@@ -88,6 +90,7 @@ const appSlice = createSlice({
 		},
 		setScreenSize: (state, action: PayloadAction<number>) => {
 			state.screenSize = action.payload;
+			state.isMobile = action.payload < 768;
 		},
 		setNetwork: (state, { payload }) => {
 			state.isNetwork = payload;

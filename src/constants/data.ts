@@ -2,6 +2,12 @@ import { BookmarkOutline } from "./icons";
 
 export const DISCOVERY_SESSION_NAME = "Serendipitous Seven";
 
+export const SOCIAL_TEMPERAMENTS = [
+	{ label: "Introvert", value: "introvert" },
+	{ label: "Ambivert", value: "ambivert" },
+	{ label: "Extrovert", value: "extrovert" },
+] as const;
+
 export const morePopoverList = [
 	{
 		label: "Bookmarks",

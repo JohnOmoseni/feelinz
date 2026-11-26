@@ -12,7 +12,7 @@ const buttonVariants = cva(
 					"w-max sm:min-w-[150px] bg-secondary text-white hover:brightness-75 disabled:border-none disabled:opacity-70",
 				outline:
 					"border border-input-100 text-foreground disabled:opacity-70 disabled:pointer-events-none",
-				accent: "bg-accent text-white w-max",
+				accent: "bg-accent text-foreground w-max",
 				badge: "bg-secondary rounded-full text-white w-max",
 			},
 			size: {

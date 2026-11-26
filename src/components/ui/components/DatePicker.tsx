@@ -1,5 +1,12 @@
 import * as React from "react";
-import { format, getMonth, getYear, isValid, setMonth, setYear } from "date-fns";
+import {
+	format,
+	getMonth,
+	getYear,
+	isValid,
+	setMonth,
+	setYear,
+} from "date-fns";
 import { Calendar as CalendarIcon } from "lucide-react";
 import { Calendar } from "@/components/ui/calendar";
 import {
@@ -20,22 +27,39 @@ interface DatePickerProps {
 	onChange: (date: Date) => void;
 	startYear?: number;
 	endYear?: number;
+	maxDate?: Date;
 	placeholder?: string;
 }
+
 const toValidDate = (d: Date | null | undefined): Date | null =>
 	d && isValid(d) ? d : null;
+
+const clampYear = (year: number, startYear: number, endYear: number) =>
+	Math.min(Math.max(year, startYear), endYear);
 
 export function DatePicker({
 	value,
 	onChange,
 	startYear = getYear(new Date()) - 100,
 	endYear = getYear(new Date()),
+	maxDate,
 	placeholder = "Select date",
 }: DatePickerProps) {
+	const [open, setOpen] = React.useState(false);
 	const [date, setDate] = React.useState<Date | null>(() => toValidDate(value));
+	const [viewDate, setViewDate] = React.useState<Date>(() => {
+		const valid = toValidDate(value);
+		if (valid) return valid;
+		const now = new Date();
+		return setYear(now, clampYear(getYear(now), startYear, endYear));
+	});
 
 	React.useEffect(() => {
-		setDate(toValidDate(value));
+		const valid = toValidDate(value);
+		setDate(valid);
+		if (valid) {
+			setViewDate(valid);
+		}
 	}, [value]);
 
 	const months = [
@@ -53,37 +77,63 @@ export function DatePicker({
 		"December",
 	];
 	const years = Array.from(
-		{ length: endYear - startYear + 1 },
-		(_, i) => startYear + i,
+		{ length: Math.max(endYear - startYear + 1, 1) },
+		(_, i) => endYear - i,
 	);
 
-	const displayDate = toValidDate(date) || new Date();
+	const currentViewYear = getYear(viewDate);
+	const selectedYearValue = years.includes(currentViewYear)
+		? currentViewYear.toString()
+		: undefined;
 
 	const handleMonthChange = (month: string) => {
-		const newDate = setMonth(displayDate, months.indexOf(month));
-		if (isValid(newDate)) {
-			setDate(newDate);
-			onChange(newDate);
+		const nextView = setMonth(viewDate, months.indexOf(month));
+		if (isValid(nextView)) {
+			setViewDate(nextView);
+			if (date) {
+				const nextDate = setMonth(date, months.indexOf(month));
+				if (isValid(nextDate)) {
+					setDate(nextDate);
+				}
+			}
 		}
 	};
 
 	const handleYearChange = (year: string) => {
-		const newDate = setYear(displayDate, parseInt(year));
-		if (isValid(newDate)) {
-			setDate(newDate);
-			onChange(newDate);
+		const parsedYear = parseInt(year, 10);
+		const nextView = setYear(viewDate, parsedYear);
+		if (isValid(nextView)) {
+			setViewDate(nextView);
+			if (date) {
+				const nextDate = setYear(date, parsedYear);
+				if (isValid(nextDate)) {
+					setDate(nextDate);
+				}
+			}
 		}
 	};
 
 	const handleSelect = (selectedDate: Date | undefined) => {
 		if (selectedDate && isValid(selectedDate)) {
 			setDate(selectedDate);
-			onChange(selectedDate);
+			setViewDate(selectedDate);
 		}
 	};
 
+	const handleConfirm = () => {
+		if (date && isValid(date)) {
+			onChange(date);
+			setOpen(false);
+		}
+	};
+
+	const handleCancel = () => {
+		setDate(toValidDate(value));
+		setOpen(false);
+	};
+
 	return (
-		<Popover>
+		<Popover open={open} onOpenChange={setOpen}>
 			<PopoverTrigger asChild>
 				<button
 					type="button"
@@ -101,12 +151,12 @@ export function DatePicker({
 			</PopoverTrigger>
 			<PopoverContent
 				align="start"
-				className="w-[var(--radix-popover-trigger-width)] max-sm:w-[var(--radix-popover-trigger-width)] p-2 z-[999]"
+				className="w-[var(--radix-popover-trigger-width)] max-sm:w-[var(--radix-popover-trigger-width)] p-2.5 z-[999]"
 			>
 				<div className="row-flex-btwn gap-2 pb-2 w-full">
 					<Select
 						onValueChange={handleMonthChange}
-						value={months[getMonth(displayDate)]}
+						value={months[getMonth(viewDate)]}
 					>
 						<SelectTrigger className="flex-1 w-full">
 							<SelectValue placeholder="Month" />
@@ -119,10 +169,7 @@ export function DatePicker({
 							))}
 						</SelectContent>
 					</Select>
-					<Select
-						onValueChange={handleYearChange}
-						value={getYear(displayDate).toString()}
-					>
+					<Select onValueChange={handleYearChange} value={selectedYearValue}>
 						<SelectTrigger className="flex-1 w-full">
 							<SelectValue placeholder="Year" />
 						</SelectTrigger>
@@ -141,15 +188,33 @@ export function DatePicker({
 					selected={toValidDate(date) || undefined}
 					onSelect={handleSelect}
 					initialFocus
-					month={displayDate}
+					month={viewDate}
 					onMonthChange={(newMonth) => {
-						if (date && isValid(newMonth)) {
-							setDate(newMonth);
-							onChange(newMonth);
+						if (isValid(newMonth)) {
+							setViewDate(newMonth);
 						}
 					}}
+					disabled={maxDate ? { after: maxDate } : undefined}
 					className="w-full p-0"
 				/>
+
+				<div className="mt-2 pt-2 border-t border-border flex items-center justify-end gap-2">
+					<button
+						type="button"
+						onClick={handleCancel}
+						className="px-3 py-1.5 text-xs font-medium rounded-md border border-border text-foreground hover:bg-background-100 transition cursor-pointer"
+					>
+						Cancel
+					</button>
+					<button
+						type="button"
+						onClick={handleConfirm}
+						disabled={!date || !isValid(date)}
+						className="px-3 py-1.5 text-xs font-semibold rounded-md bg-secondary text-secondary-foreground hover:opacity-90 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+					>
+						Confirm
+					</button>
+				</div>
 			</PopoverContent>
 		</Popover>
 	);

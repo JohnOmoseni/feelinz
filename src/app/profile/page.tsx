@@ -1,3 +1,4 @@
+
 import { cn } from "@/lib/utils";
 import {
 	ChangeEvent,
@@ -468,7 +469,7 @@ function ProfileContent() {
 												variant="badge"
 												title="Change"
 												onClick={() => fileInputRef.current?.click()}
-												className="!px-3.5 !py-1.5 !text-xs bg-accent"
+												className="!px-3.5 !py-1.5 !text-xs bg-accent text-foreground"
 											/>
 										</label>
 
