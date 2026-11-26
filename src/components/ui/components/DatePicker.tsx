@@ -151,7 +151,8 @@ export function DatePicker({
 			</PopoverTrigger>
 			<PopoverContent
 				align="start"
-				className="w-[var(--radix-popover-trigger-width)] max-sm:w-[var(--radix-popover-trigger-width)] p-2.5 z-[999]"
+				collisionPadding={12}
+				className="w-[var(--radix-popover-trigger-width)] max-sm:w-[var(--radix-popover-trigger-width)] max-h-[calc(var(--radix-popover-content-available-height)-16px)] overflow-y-auto p-2.5 z-[999]"
 			>
 				<div className="row-flex-btwn gap-2 pb-2 w-full">
 					<Select
@@ -198,7 +199,8 @@ export function DatePicker({
 					className="w-full p-0"
 				/>
 
-				<div className="mt-2 pt-2 border-t border-border flex items-center justify-end gap-2">
+				{/* <div className="sticky bottom-0 bg-popover mt-2 pt-2 border-t border-border flex items-center justify-end gap-2"> */}
+				<div className="bg-popover mt-2 pt-2 border-t border-border flex items-center justify-end gap-2">
 					<button
 						type="button"
 						onClick={handleCancel}

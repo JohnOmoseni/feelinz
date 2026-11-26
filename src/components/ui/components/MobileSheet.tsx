@@ -38,6 +38,8 @@ export function MobileSheet({
 				side="bottom"
 				onClose={onClose}
 				showCloseIcon={showCloseIcon}
+				closeOnOverlayClick={false}
+				onEscapeKeyDown={(e) => e.preventDefault()}
 				className={cn(
 					"inset-x-4 bottom-4 rounded-2xl border border-border max-h-[85svh] overflow-y-auto px-4 pb-6 pt-5",
 					className,

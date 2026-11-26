@@ -44,10 +44,12 @@ const sheetVariants = cva(
 );
 
 interface SheetContentProps
-	extends React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Content>,
+	extends
+		React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Content>,
 		VariantProps<typeof sheetVariants> {
 	onClose?: () => void;
 	showCloseIcon?: boolean;
+	closeOnOverlayClick?: boolean;
 }
 
 const SheetContent = React.forwardRef<
@@ -61,12 +63,13 @@ const SheetContent = React.forwardRef<
 			children,
 			onClose,
 			showCloseIcon = true,
+			closeOnOverlayClick = false,
 			...props
 		},
 		ref,
 	) => (
 		<SheetPortal>
-			<SheetOverlay onClick={onClose} />
+			<SheetOverlay onClick={closeOnOverlayClick ? onClose : undefined} />
 			<AlertDialogPrimitive.Content
 				ref={ref}
 				className={cn(sheetVariants({ side }), className)}
@@ -132,4 +135,3 @@ export {
 	SheetTitle,
 	SheetDescription,
 };
-
