@@ -9,9 +9,9 @@ import { useNavigate } from "react-router-dom";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/context/AuthContext";
 import { DatePicker } from "@/components/ui/components/DatePicker";
+import { parseDob } from "@/lib/date";
 import dayjs from "dayjs";
 import useUser from "@/hooks/useUser";
-import { parseDob } from "@/lib/date";
 
 type GenderType = "male" | "female" | "other" | undefined;
 
@@ -87,7 +87,10 @@ function UserInfo() {
 										<DatePicker
 											value={parseDob(values.dob)?.toDate() ?? null}
 											endYear={dayjs().subtract(18, "year").year()}
-											maxDate={dayjs().startOf("day").subtract(18, "year").toDate()}
+											maxDate={dayjs()
+												.startOf("day")
+												.subtract(18, "year")
+												.toDate()}
 											onChange={(date: Date) => {
 												const parsed = dayjs(date);
 												if (!parsed.isValid()) return;
