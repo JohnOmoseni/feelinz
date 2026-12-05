@@ -49,6 +49,13 @@ interface UserChats {
 // 	};
 // }
 
+interface MessageReaction {
+	emoji: string;
+	count?: number;
+	reacted?: boolean;
+	user_id?: string;
+}
+
 interface MessageResponseType {
 	id: string;
 	chat_id: string;
@@ -58,13 +65,14 @@ interface MessageResponseType {
 		id: string;
 		first_name: string | null;
 	};
+	reactions?: MessageReaction[];
 	created_at: string;
 	updated_at: string;
 }
 
 interface MessageType extends Pick<
 	MessageResponseType,
-	"id" | "chat_id" | "message" | "type"
+	"id" | "chat_id" | "message" | "type" | "reactions"
 > {
 	attachments?: string[];
 	incoming: boolean;

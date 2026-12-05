@@ -5,6 +5,8 @@ import {
 	genders,
 	location_preference,
 	religions,
+	religions_preference,
+	SOCIAL_TEMPERAMENTS_PREFERENCE,
 	zodiac_signs,
 } from "@/constants/data";
 dayjs.extend(customParseFormat);
@@ -57,6 +59,22 @@ export const UserProfileSchema = yup.object().shape({
 		.required("Gender is required"),
 });
 
+export const UserProfileDetailsSchema = yup.object().shape({
+	location: yup
+		.string()
+		.oneOf(
+			location_preference.map((item) => item.value),
+			"Please select a valid location",
+		)
+		.required("Location is required"),
+	occupation: yup
+		.string()
+		.trim()
+		.min(2, "Occupation must be at least 2 characters")
+		.max(100, "Occupation cannot exceed 100 characters")
+		.required("Occupation is required"),
+});
+
 export const UserPreferenceSchema = yup.object().shape({
 	age_range: yup
 		.string()
@@ -72,14 +90,44 @@ export const UserPreferenceSchema = yup.object().shape({
 	height: yup.string().optional(),
 	size: yup.string().optional(),
 	zodiac: yup
-		.string()
-		.optional()
-		.oneOf(
-			zodiac_signs.map((sign) => sign.value),
-			"Invalid zodiac sign",
-		),
-	religion: yup.string().optional(),
-	social_temperament: yup.string().optional(),
+		.array()
+		.of(
+			yup
+				.string()
+				.oneOf(
+					zodiac_signs.map((sign) => sign.value),
+					"Invalid zodiac sign",
+				)
+				.required(),
+		)
+		.min(1, "Please select at least one zodiac option")
+		.required("Please select at least one zodiac option"),
+	religion: yup
+		.array()
+		.of(
+			yup
+				.string()
+				.oneOf(
+					religions_preference.map((item) => item.value),
+					"Invalid faith option",
+				)
+				.required(),
+		)
+		.min(1, "Please select at least one faith option")
+		.required("Please select at least one faith option"),
+	social_temperament: yup
+		.array()
+		.of(
+			yup
+				.string()
+				.oneOf(
+					SOCIAL_TEMPERAMENTS_PREFERENCE.map((item) => item.value),
+					"Invalid temperament option",
+				)
+				.required(),
+		)
+		.min(1, "Please select at least one social temperament")
+		.required("Please select at least one social temperament"),
 });
 
 export const EditBioSchema = yup.object().shape({

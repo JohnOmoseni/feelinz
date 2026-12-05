@@ -1,35 +1,54 @@
-import { cn } from "@/lib/utils";
-import { useRef } from "react";
-import { getFileType } from "./previews";
+import { useMemo, useRef } from "react";
+import dayjs from "dayjs";
 import { BeatLoader } from "react-spinners";
 import { DocumentIcon, FileIcon } from "@/constants/icons";
-import dayjs from "dayjs";
+import {
+	Bubble,
+	BubbleContent,
+	BubbleFooter,
+	BubbleReaction,
+	BubbleReactions,
+} from "@/components/ui/bubble";
+import { cn } from "@/lib/utils";
+import { getFileType } from "./previews";
 
 function Chat({ chat }: { chat: MessageType }) {
 	const you = chat?.outgoing;
+	const variant = you ? "sent" : "received";
 	const isLoading = false;
-
 	const elemRef = useRef<HTMLDivElement>(null);
 
+	const groupedReactions = useMemo(() => {
+		if (!Array.isArray(chat?.reactions) || chat.reactions.length === 0) {
+			return [];
+		}
+
+		const map = new Map<
+			string,
+			{ emoji: string; count: number; reacted: boolean }
+		>();
+		for (const r of chat.reactions) {
+			if (!r?.emoji) continue;
+			const existing = map.get(r.emoji);
+			if (existing) {
+				existing.count += r.count ?? 1;
+				existing.reacted = existing.reacted || Boolean(r.reacted);
+			} else {
+				map.set(r.emoji, {
+					emoji: r.emoji,
+					count: r.count ?? 1,
+					reacted: Boolean(r.reacted),
+				});
+			}
+		}
+		return Array.from(map.values());
+	}, [chat?.reactions]);
+
 	return (
-		<div
-			ref={elemRef}
-			className={cn(
-				"group relative mb-5 flex w-full flex-col",
-				you ? "items-end" : "items-start",
-			)}
-		>
-			<div
-				className={cn(
-					"relative max-w-[85%] sm:max-w-[75%] px-4 sm:px-5 py-3 sm:py-3.5",
-					you
-						? "rounded-2xl rounded-tr-sm bg-warning-bg text-foreground"
-						: "rounded-2xl rounded-tl-sm bg-background-100 text-foreground",
-					isLoading ? "py-2" : "",
-				)}
-			>
+		<Bubble ref={elemRef} variant={variant} className="mb-5">
+			<BubbleContent variant={variant} className={cn(isLoading && "py-2")}>
 				{isLoading ? (
-					<BeatLoader size={7} color={"var(--foreground-100)"} />
+					<BeatLoader size={7} color="var(--foreground-100)" />
 				) : (
 					<>
 						<p className="break-words text-sm sm:text-base leading-relaxed">
@@ -37,27 +56,33 @@ function Chat({ chat }: { chat: MessageType }) {
 						</p>
 
 						{Array.isArray(chat?.attachments) &&
-							chat?.attachments?.length > 0 &&
-							chat.attachments.map((file: string | File, idx: number) => {
-								return (
-									<div
-										key={idx}
-										className="my-2 max-h-[180px] grid place-items-center overflow-hidden"
-									>
-										<AttachmentDisplay key={idx} file={file} />
-									</div>
-								);
-							})}
+							chat.attachments.length > 0 &&
+							chat.attachments.map((file: string | File, idx: number) => (
+								<div
+									key={idx}
+									className="my-2 max-h-[180px] grid place-items-center overflow-hidden"
+								>
+									<AttachmentDisplay file={file} />
+								</div>
+							))}
 					</>
 				)}
-			</div>
+			</BubbleContent>
 
-			<div
-				className={cn(
-					"mt-1 text-xs text-foreground-100 font-normal",
-					you ? "text-right pr-1" : "text-left pl-1",
-				)}
-			>
+			{groupedReactions.length > 0 && (
+				<BubbleReactions variant={variant}>
+					{groupedReactions.map((reaction) => (
+						<BubbleReaction
+							key={reaction.emoji}
+							emoji={reaction.emoji}
+							count={reaction.count}
+							active={reaction.reacted}
+						/>
+					))}
+				</BubbleReactions>
+			)}
+
+			<BubbleFooter variant={variant}>
 				{you ? (
 					<span>
 						{chat?.timestamp
@@ -68,8 +93,8 @@ function Chat({ chat }: { chat: MessageType }) {
 				) : (
 					chat?.timestamp && dayjs(chat.timestamp).format("h:mmA").toLowerCase()
 				)}
-			</div>
-		</div>
+			</BubbleFooter>
+		</Bubble>
 	);
 }
 export default Chat;
@@ -80,7 +105,6 @@ const AttachmentDisplay = ({ file }: { file: File | string }) => {
 
 	return (
 		<>
-			{/* Image Preview */}
 			{fileType === "image" && (
 				<img
 					src={fileUrl}
@@ -89,21 +113,18 @@ const AttachmentDisplay = ({ file }: { file: File | string }) => {
 				/>
 			)}
 
-			{/* Video Preview */}
 			{fileType === "video" && (
 				<video controls className="rounded-md w-full h-auto">
 					<source src={fileUrl} type="video/mp4" />
 				</video>
 			)}
 
-			{/* Audio Preview */}
 			{fileType === "audio" && (
 				<audio controls className="w-full">
 					<source src={fileUrl} type="audio/mpeg" />
 				</audio>
 			)}
 
-			{/* PDF Preview */}
 			{fileType === "pdf" && (
 				<a
 					href={fileUrl}
@@ -116,7 +137,6 @@ const AttachmentDisplay = ({ file }: { file: File | string }) => {
 				</a>
 			)}
 
-			{/* Document (Word, Text, Other) */}
 			{fileType === "document" && (
 				<a
 					href={fileUrl}
@@ -129,7 +149,6 @@ const AttachmentDisplay = ({ file }: { file: File | string }) => {
 				</a>
 			)}
 
-			{/* Unsupported File */}
 			{fileType === "unknown" && (
 				<p className="text-xs text-muted p-1">Unsupported format</p>
 			)}

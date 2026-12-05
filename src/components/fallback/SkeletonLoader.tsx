@@ -1,5 +1,41 @@
 import { cn } from "@/lib/utils";
 
+export function UserPreferenceSkeleton() {
+	return (
+		<div className="flex flex-col gap-5 pt-2 animate-pulse">
+			<div className="space-y-3">
+				<div className="flex items-center justify-between">
+					<div className="h-4 w-20 rounded bg-background-skeleton" />
+					<div className="h-4 w-14 rounded bg-background-skeleton" />
+				</div>
+				<div className="h-2 w-full rounded-full bg-background-skeleton" />
+				<div className="h-3 w-56 rounded bg-background-skeleton" />
+			</div>
+
+			{Array.from({ length: 3 }).map((_, idx) => (
+				<div key={idx} className="space-y-2">
+					<div className="h-4 w-24 rounded bg-background-skeleton" />
+					<div className="h-11 w-full rounded-md bg-background-skeleton" />
+				</div>
+			))}
+
+			<div className="space-y-2">
+				<div className="h-4 w-32 rounded bg-background-skeleton" />
+				<div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+					{Array.from({ length: 4 }).map((_, idx) => (
+						<div key={idx} className="h-9 rounded-lg bg-background-skeleton" />
+					))}
+				</div>
+			</div>
+
+			<div className="pt-2 space-y-2">
+				<div className="h-11 w-full rounded-xl bg-background-skeleton" />
+				<div className="h-8 w-24 mx-auto rounded-md bg-background-skeleton" />
+			</div>
+		</div>
+	);
+}
+
 export function ChatSkeletonLoader() {
 	return (
 		<div className="flex-column min-w-[320px] size-full overflow-hidden">

@@ -151,7 +151,7 @@ const RenderInput = ({ props }: { props: CustomProps }) => {
 									>
 										{item?.label}
 									</SelectItem>
-							  ))}
+								))}
 
 						{selectList?.length === 0 && (
 							<SelectItem disabled={true} value="no-option" className="w-full">
@@ -201,9 +201,9 @@ const CustomFormField = (props: CustomProps) => {
 	} = props;
 
 	const result = (
-		<>
+		<div className="space-y-1.5">
 			{label && (
-				<Label className={cn("ml-px tracking-tight pb-1", labelStyles)}>
+				<Label className={cn("ml-px tracking-tight", labelStyles)}>
 					{label}
 				</Label>
 			)}
@@ -213,7 +213,7 @@ const CustomFormField = (props: CustomProps) => {
 					className={cn(
 						"row-flex-start relative w-full gap-0.5 overflow-hidden rounded-md border border-input bg-background shadow-sm",
 						containerStyles,
-						errors?.[name] && touched?.[name] && "border-red-400"
+						errors?.[name] && touched?.[name] && "border-red-400",
 					)}
 				>
 					<RenderInput props={props} />
@@ -221,14 +221,14 @@ const CustomFormField = (props: CustomProps) => {
 			) : (
 				<RenderInput props={props} />
 			)}
-		</>
+		</div>
 	);
 
 	return (
 		<div
 			className={cn(
 				"group w-full",
-				errors?.[name] && touched?.[name] ? "is-error flex-column gap-1" : ""
+				errors?.[name] && touched?.[name] ? "is-error flex-column gap-1" : "",
 			)}
 		>
 			{result}
@@ -236,7 +236,7 @@ const CustomFormField = (props: CustomProps) => {
 			<p
 				className={cn(
 					"mt-0.5 ml-0.5 transition-sm hidden text-xs font-semibold text-red-500 group-[.is-error]:block group-[.is-error]:animate-in",
-					errorStyles
+					errorStyles,
 				)}
 			>
 				{errors?.[name] as string}

@@ -162,7 +162,7 @@
 		@apply h-10 w-full rounded-md border border-border px-2.5 py-0 shadow-sm placeholder:text-grey-100 disabled:opacity-50 !important;
 	}
 	.labelStyles {
-		@apply ml-px tracking-tight pb-2;
+		@apply ml-px tracking-tight;
 	}
 
 	/* RESETS */

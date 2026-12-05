@@ -69,6 +69,7 @@ function ConversationView({
 
 					type: "text" as const,
 					message: chat?.message,
+					reactions: chat?.reactions,
 
 					incoming: senderId !== userInfo?.id,
 					outgoing: senderId === userInfo?.id,
@@ -202,8 +203,7 @@ function ConversationView({
 
 		for (const msg of currentChatLog) {
 			const parsed = msg.timestamp ? dayjs(msg.timestamp) : null;
-			const msgDay =
-				parsed && parsed.isValid() ? parsed.startOf("day") : today;
+			const msgDay = parsed && parsed.isValid() ? parsed.startOf("day") : today;
 			const dateKey = msgDay.format("YYYY-MM-DD");
 
 			let label: string;
@@ -272,7 +272,7 @@ function ConversationView({
 			)}
 
 			<div className="flex-1 w-full overflow-y-auto px-4 py-4 sm:py-6">
-				<div className="max-w-2xl mx-auto w-full flex flex-col">
+				<div className="w-full flex flex-col">
 					{groupedMessages.map((group) => (
 						<div key={group.dateKey} className="flex flex-col">
 							<div className="sticky top-0 z-10 my-3 flex justify-center">

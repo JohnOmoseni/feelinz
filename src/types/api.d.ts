@@ -26,9 +26,9 @@ interface UserPreferenceType {
 	city: string | null;
 	location?: string | null;
 	education: string | null;
-	zodiac: string | null;
-	faith: string | null;
-	social_temperament?: string | null;
+	zodiac: string | string[] | null;
+	faith: string | string[] | null;
+	social_temperament?: string | string[] | null;
 	is_verified: number;
 	created_at: string;
 	updated_at: string;
@@ -105,6 +105,8 @@ interface UserInfoParams {
 	first_name: string;
 	dob: string;
 	gender: string;
+	location: string;
+	occupation: string;
 }
 
 interface ApiResponse<T = any> {

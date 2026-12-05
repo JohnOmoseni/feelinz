@@ -8,6 +8,11 @@ export const SOCIAL_TEMPERAMENTS = [
 	{ label: "Extrovert", value: "extrovert" },
 ] as const;
 
+export const SOCIAL_TEMPERAMENTS_PREFERENCE = [
+	...SOCIAL_TEMPERAMENTS,
+	{ label: "Any", value: "any" },
+];
+
 export const morePopoverList = [
 	{
 		label: "Bookmarks",
@@ -53,19 +58,25 @@ export const zodiac_signs = [
 	{ label: "Capricorn", value: "capricorn" },
 	{ label: "Aquarius", value: "aquarius" },
 	{ label: "Pisces", value: "pisces" },
-	{ label: "All of the above", value: "all" },
+	{ label: "Not important to me", value: "not_important" },
 ];
 
 export const location_preference = [
 	{ label: "Lagos", value: "lagos" },
-	{ label: "Port Harcourt", value: "portharcourt" },
 	{ label: "Abuja", value: "abuja" },
 	{ label: "Enugu", value: "enugu" },
+	{ label: "Kwara", value: "kwara" },
+	{ label: "Delta", value: "delta" },
+	// { label: "Port Harcourt", value: "portharcourt" },
 ];
 
 export const religions = [
 	{ label: "Christian", value: "christianity" },
 	{ label: "Muslim", value: "muslim" },
+	{
+		label: "No religious affiliation",
+		value: "no_religious_affiliation",
+	},
 	{
 		label: "Other",
 		value: "other",
@@ -75,8 +86,8 @@ export const religions = [
 export const religions_preference = [
 	...religions,
 	{
-		label: "All of the above",
-		value: "all",
+		label: "Any",
+		value: "any",
 	},
 ];
 

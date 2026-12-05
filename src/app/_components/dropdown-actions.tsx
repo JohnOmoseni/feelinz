@@ -18,6 +18,7 @@ import {
 } from "@/redux/features/appSlice";
 import { useAppDispatch, useAppSelector } from "@/types";
 import CustomSubmit from "@/components/reuseables/CustomSubmit";
+import { UserPreferenceSkeleton } from "@/components/fallback/SkeletonLoader";
 import { UserPreferenceForm } from "./user-preference";
 
 const MODAL_TYPES = ["take-break", "preference", "confirm"] as const;
@@ -27,7 +28,8 @@ function UserPreference() {
 	const { currentHomeScreen, isMobile } = useAppSelector(
 		(state) => state.appState,
 	);
-	const { data: userPreference } = useGetUserPreference();
+	const { data: userPreference, isLoading: isLoadingPreference } =
+		useGetUserPreference();
 	const [modalParam, setModalParam] = useQueryState(
 		"modal",
 		parseAsStringLiteral(MODAL_TYPES).withOptions({ shallow: true }),
@@ -66,10 +68,14 @@ function UserPreference() {
 						onClose={() => setModalParam(null)}
 						title="Preferences"
 					>
-						<UserPreferenceForm
-							userPreference={userPreference}
-							closeModal={() => setModalParam(null)}
-						/>
+						{isLoadingPreference ? (
+							<UserPreferenceSkeleton />
+						) : (
+							<UserPreferenceForm
+								userPreference={userPreference}
+								closeModal={() => setModalParam(null)}
+							/>
+						)}
 					</MobileSheet>
 				) : (
 					<Modal
@@ -78,10 +84,14 @@ function UserPreference() {
 						title="Preferences"
 						showCloseIcon
 					>
-						<UserPreferenceForm
-							userPreference={userPreference}
-							closeModal={() => setModalParam(null)}
-						/>
+						{isLoadingPreference ? (
+							<UserPreferenceSkeleton />
+						) : (
+							<UserPreferenceForm
+								userPreference={userPreference}
+								closeModal={() => setModalParam(null)}
+							/>
+						)}
 					</Modal>
 				))}
 

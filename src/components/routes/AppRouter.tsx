@@ -11,6 +11,7 @@ import SignUp from "@/app/(auth)/signup/page";
 import VerifyOTP from "@/app/(auth)/verify-otp/page";
 import ForgotPassword from "@/app/(auth)/forgot-password/page";
 import UserInfo from "@/app/(auth)/user-info/page";
+import UserInfoDetails from "@/app/(auth)/user-info/details";
 import PhotoUpload from "@/app/(auth)/user-info/verify-photo";
 
 import Home from "@/app/home/page";
@@ -63,8 +64,17 @@ const AppRouter = () => {
 							<Route path="/verify-pin" element={<VerifyPin />} />
 							<Route path="/recover-password" element={<ForgotPassword />} />
 							<Route path="/update-password" element={<UpdatePassword />} />
+						</Route>
 
+						<Route
+							element={
+								<ProtectedRoute>
+									<AuthLayout />
+								</ProtectedRoute>
+							}
+						>
 							<Route path="/user-info" element={<UserInfo />} />
+							<Route path="/user-info/details" element={<UserInfoDetails />} />
 							<Route path="/verify-photo" element={<PhotoUpload />} />
 						</Route>
 
