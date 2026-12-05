@@ -105,7 +105,7 @@ interface UserInfoParams {
 	first_name: string;
 	dob: string;
 	gender: string;
-	location: string;
+	state: string;
 	occupation: string;
 }
 

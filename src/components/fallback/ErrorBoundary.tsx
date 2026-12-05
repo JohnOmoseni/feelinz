@@ -7,12 +7,24 @@ interface ErrorBoundaryProps {
 	fallback?: ReactNode;
 	resetKeys?: unknown[];
 	onReset?: () => void;
+	shouldCatch?: (error: Error) => boolean;
 	fullScreen?: boolean;
 }
 
 interface ErrorBoundaryState {
 	hasError: boolean;
 	error: Error | null;
+}
+
+const IGNORABLE_ERROR_PATTERNS = [
+	/ResizeObserver loop/i,
+	/AbortError/i,
+	/The user aborted a request/i,
+];
+
+function isIgnorableError(error: Error): boolean {
+	const text = `${error?.name || ""} ${error?.message || ""}`;
+	return IGNORABLE_ERROR_PATTERNS.some((pattern) => pattern.test(text));
 }
 
 function keysChanged(a: unknown[] = [], b: unknown[] = []): boolean {
@@ -30,10 +42,18 @@ export class ErrorBoundary extends Component<
 	};
 
 	static getDerivedStateFromError(error: Error): ErrorBoundaryState {
+		if (isIgnorableError(error)) {
+			return { hasError: false, error: null };
+		}
 		return { hasError: true, error };
 	}
 
 	componentDidCatch(error: Error, errorInfo: ErrorInfo) {
+		if (isIgnorableError(error)) return;
+		if (this.props.shouldCatch && !this.props.shouldCatch(error)) {
+			this.setState({ hasError: false, error: null });
+			return;
+		}
 		console.error("Uncaught render error:", error, errorInfo);
 	}
 

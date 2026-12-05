@@ -79,7 +79,7 @@ function UserInfoDetails() {
 			first_name: stepOneState.first_name,
 			dob: stepOneState.dob,
 			gender: stepOneState.gender,
-			location: values.location,
+			state: values.location,
 			occupation: values.occupation.trim(),
 		};
 

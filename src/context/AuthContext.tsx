@@ -67,7 +67,19 @@ type AuthContextType = {
 	isCheckingAuth?: boolean;
 };
 
-const AuthContext = createContext<AuthContextType | undefined>(undefined);
+const globalForAuth = globalThis as unknown as {
+	__FEELINZ_AUTH_CONTEXT__?: ReturnType<
+		typeof createContext<AuthContextType | undefined>
+	>;
+};
+
+const AuthContext =
+	(import.meta.env.DEV && globalForAuth.__FEELINZ_AUTH_CONTEXT__) ||
+	createContext<AuthContextType | undefined>(undefined);
+
+if (import.meta.env.DEV) {
+	globalForAuth.__FEELINZ_AUTH_CONTEXT__ = AuthContext;
+}
 
 type AuthProviderType = PropsWithChildren & {
 	navigate: NavigateFunction;

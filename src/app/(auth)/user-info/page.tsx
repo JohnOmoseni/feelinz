@@ -73,9 +73,7 @@ function UserInfo() {
 		initialValues: {
 			firstName: savedDraft?.first_name || userInfo?.first_name || "",
 			dob:
-				savedDraft?.dob ||
-				parseDob(userInfo?.dob)?.format("DD-MM-YYYY") ||
-				"",
+				savedDraft?.dob || parseDob(userInfo?.dob)?.format("DD-MM-YYYY") || "",
 			gender:
 				((savedDraft?.gender || userInfo?.gender) as GenderType) || undefined,
 		},
@@ -162,7 +160,7 @@ function UserInfo() {
 						variant="outline"
 						className="w-full"
 						onClick={() => {
-							navigate(-1);
+							navigate("/explore");
 						}}
 					/>
 				</div>

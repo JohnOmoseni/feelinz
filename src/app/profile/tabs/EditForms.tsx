@@ -126,7 +126,8 @@ export const EditProfileModal = ({
 							<DatePicker
 								placeholder="Select date"
 								value={
-									values.age && dayjs(values.age, ["DD-MM-YYYY", "YYYY-MM-DD"]).isValid()
+									values.age &&
+									dayjs(values.age, ["DD-MM-YYYY", "YYYY-MM-DD"]).isValid()
 										? dayjs(values.age, ["DD-MM-YYYY", "YYYY-MM-DD"]).toDate()
 										: null
 								}

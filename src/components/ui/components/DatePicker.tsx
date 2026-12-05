@@ -94,6 +94,7 @@ export function DatePicker({
 				const nextDate = setMonth(date, months.indexOf(month));
 				if (isValid(nextDate)) {
 					setDate(nextDate);
+					onChange(nextDate);
 				}
 			}
 		}
@@ -108,6 +109,7 @@ export function DatePicker({
 				const nextDate = setYear(date, parsedYear);
 				if (isValid(nextDate)) {
 					setDate(nextDate);
+					onChange(nextDate);
 				}
 			}
 		}
@@ -117,6 +119,7 @@ export function DatePicker({
 		if (selectedDate && isValid(selectedDate)) {
 			setDate(selectedDate);
 			setViewDate(selectedDate);
+			onChange(selectedDate);
 		}
 	};
 
