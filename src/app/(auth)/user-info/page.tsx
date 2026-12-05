@@ -9,6 +9,7 @@ import { useNavigate } from "react-router-dom";
 import { Label } from "@/components/ui/label";
 import { DatePicker } from "@/components/ui/components/DatePicker";
 import { parseDob } from "@/lib/date";
+import { useAuth } from "@/context/AuthContext";
 import dayjs from "dayjs";
 import useUser from "@/hooks/useUser";
 
@@ -20,44 +21,20 @@ interface ProfileFormValues {
 	gender: GenderType;
 }
 
-export const PENDING_USER_INFO_KEY = "pending_user_info";
-
 function UserInfo() {
 	const navigate = useNavigate();
+	const { handleUpdateUserProfile, isLoadingAuth } = useAuth();
 	const { userInfo } = useUser();
-
-	const savedDraft = (() => {
-		if (typeof window === "undefined") return null;
-		try {
-			const raw = sessionStorage.getItem(PENDING_USER_INFO_KEY);
-			return raw
-				? (JSON.parse(raw) as {
-						first_name?: string;
-						dob?: string;
-						gender?: string;
-					})
-				: null;
-		} catch {
-			return null;
-		}
-	})();
 
 	const onSubmit = async (values: ProfileFormValues) => {
 		const parsedDob = parseDob(values.dob);
-		const stepOneData = {
+		const data: UserInfoParams = {
 			first_name: values.firstName.trim(),
 			dob: parsedDob ? parsedDob.format("DD-MM-YYYY") : values.dob,
 			gender: values.gender as string,
 		};
 
-		if (typeof window !== "undefined") {
-			sessionStorage.setItem(
-				PENDING_USER_INFO_KEY,
-				JSON.stringify(stepOneData),
-			);
-		}
-
-		navigate("/user-info/details", { state: stepOneData });
+		await handleUpdateUserProfile(data, "/user-info/details");
 	};
 
 	const {
@@ -71,14 +48,13 @@ function UserInfo() {
 		setFieldTouched,
 	} = useFormik<ProfileFormValues>({
 		initialValues: {
-			firstName: savedDraft?.first_name || userInfo?.first_name || "",
-			dob:
-				savedDraft?.dob || parseDob(userInfo?.dob)?.format("DD-MM-YYYY") || "",
-			gender:
-				((savedDraft?.gender || userInfo?.gender) as GenderType) || undefined,
+			firstName: userInfo?.first_name || "",
+			dob: parseDob(userInfo?.dob)?.format("DD-MM-YYYY") || "",
+			gender: (userInfo?.gender as GenderType) || undefined,
 		},
 		validationSchema: UserProfileSchema,
 		onSubmit,
+		enableReinitialize: true,
 	});
 
 	return (
@@ -152,7 +128,12 @@ function UserInfo() {
 				</div>
 
 				<div className="flex-column gap-2">
-					<CustomButton type="submit" title="Next" className="w-full" />
+					<CustomButton
+						type="submit"
+						title="Next"
+						isLoading={isLoadingAuth}
+						className="w-full"
+					/>
 
 					<CustomButton
 						type="button"
@@ -160,7 +141,7 @@ function UserInfo() {
 						variant="outline"
 						className="w-full"
 						onClick={() => {
-							navigate("/explore");
+							navigate(-1);
 						}}
 					/>
 				</div>

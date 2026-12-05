@@ -102,11 +102,11 @@ interface UserType {
 }
 
 interface UserInfoParams {
-	first_name: string;
-	dob: string;
-	gender: string;
-	state: string;
-	occupation: string;
+	first_name?: string;
+	dob?: string;
+	gender?: string;
+	state?: string;
+	occupation?: string;
 }
 
 interface ApiResponse<T = any> {

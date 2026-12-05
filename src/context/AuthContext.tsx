@@ -49,7 +49,10 @@ type AuthContextType = {
 		password_confirmation: string,
 		reset_token: string,
 	) => Promise<void>;
-	handleUpdateUserProfile: (data: UserInfoParams) => Promise<void>;
+	handleUpdateUserProfile: (
+		data: UserInfoParams,
+		redirectTo?: string,
+	) => Promise<void>;
 	handleVerificationPayment: (payload: SubscriptionParams) => Promise<void>;
 	handleLogout: () => Promise<void>;
 	handleDeleteAccount: () => Promise<void>;
@@ -519,7 +522,10 @@ export default function AuthProvider({
 		}
 	};
 
-	const handleUpdateUserProfile = async (data: UserInfoParams) => {
+	const handleUpdateUserProfile = async (
+		data: UserInfoParams,
+		redirectTo: string = "/verify-photo",
+	) => {
 		setIsLoadingAuth(true);
 
 		let message;
@@ -530,7 +536,12 @@ export default function AuthProvider({
 			if (res?.status !== 200)
 				throw new Error(res?.message || "Something went wrong");
 
-			navigate("/verify-photo");
+			setUser((prev) => (prev ? { ...prev, ...data } : prev));
+			queryClient.invalidateQueries({
+				queryKey: profileQueryKeys.userProfile(),
+			});
+
+			navigate(redirectTo);
 			message = res?.message || "User information updated successfully.";
 			showToast("success", message);
 		} catch (error: any) {

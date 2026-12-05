@@ -1,6 +1,5 @@
-import { useEffect } from "react";
 import { useFormik } from "formik";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import CustomFormField, {
 	FormFieldType,
 } from "@/components/forms/CustomFormField";
@@ -9,15 +8,7 @@ import { location_preference } from "@/constants/data";
 import { UserProfileDetailsSchema } from "@/schema/validation";
 import { useAuth } from "@/context/AuthContext";
 import { getLocationValue } from "@/lib";
-import { parseDob } from "@/lib/date";
 import useUser from "@/hooks/useUser";
-import { PENDING_USER_INFO_KEY } from "./page";
-
-interface StepOneState {
-	first_name?: string;
-	dob?: string;
-	gender?: string;
-}
 
 interface DetailsFormValues {
 	location: string;
@@ -26,66 +17,14 @@ interface DetailsFormValues {
 
 function UserInfoDetails() {
 	const navigate = useNavigate();
-	const routeLocation = useLocation();
 	const { handleUpdateUserProfile, isLoadingAuth } = useAuth();
 	const { userInfo } = useUser();
 
-	const stepOneState: StepOneState | null = (() => {
-		const fromRoute = routeLocation.state as StepOneState | null;
-		if (fromRoute?.first_name && fromRoute?.dob && fromRoute?.gender) {
-			return fromRoute;
-		}
-		if (typeof window !== "undefined") {
-			try {
-				const raw = sessionStorage.getItem(PENDING_USER_INFO_KEY);
-				if (raw) {
-					const parsed = JSON.parse(raw) as StepOneState;
-					if (parsed?.first_name && parsed?.dob && parsed?.gender) {
-						return parsed;
-					}
-				}
-			} catch {
-				// ignore malformed storage
-			}
-		}
-		if (userInfo?.first_name && userInfo?.dob && userInfo?.gender) {
-			const parsedDob = parseDob(userInfo.dob);
-			return {
-				first_name: userInfo.first_name,
-				dob: parsedDob ? parsedDob.format("DD-MM-YYYY") : userInfo.dob,
-				gender: userInfo.gender,
-			};
-		}
-		return null;
-	})();
-
-	useEffect(() => {
-		if (!stepOneState) {
-			navigate("/user-info", { replace: true });
-		}
-	}, [stepOneState, navigate]);
-
 	const onSubmit = async (values: DetailsFormValues) => {
-		if (
-			!stepOneState?.first_name ||
-			!stepOneState?.dob ||
-			!stepOneState?.gender
-		) {
-			navigate("/user-info", { replace: true });
-			return;
-		}
-
 		const data: UserInfoParams = {
-			first_name: stepOneState.first_name,
-			dob: stepOneState.dob,
-			gender: stepOneState.gender,
 			state: values.location,
 			occupation: values.occupation.trim(),
 		};
-
-		if (typeof window !== "undefined") {
-			sessionStorage.removeItem(PENDING_USER_INFO_KEY);
-		}
 
 		await handleUpdateUserProfile(data);
 	};
@@ -105,6 +44,7 @@ function UserInfoDetails() {
 		},
 		validationSchema: UserProfileDetailsSchema,
 		onSubmit,
+		enableReinitialize: true,
 	});
 
 	return (
