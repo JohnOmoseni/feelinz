@@ -89,7 +89,7 @@ function Post({ post }: { post: ArticleType | any }) {
 
 	return (
 		<>
-			<li className="flex-column gap-2 pb-4 border-b border-border last:border-none rounded shadow-sm mt-3">
+			<li className="flex-column gap-2 pb-4 border-b border-border last:border-none rounded mt-3">
 				<div className="grid grid-cols-[max-content_1fr_max-content] items-center gap-2 sm:gap-4 mb-1 px-1.5">
 					<AvatarWrapper src={article.channel?.image} />
 

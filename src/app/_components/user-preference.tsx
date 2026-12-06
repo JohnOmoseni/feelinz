@@ -87,9 +87,9 @@ export const UserPreferenceForm = ({
 			location: selectedLocation,
 			city: selectedLocation,
 			state: selectedLocation,
-			zodiac: values.zodiac,
-			faith: values.religion,
-			social_temperament: values.social_temperament,
+			zodiac: values.zodiac?.join(","),
+			faith: values.religion?.join(","),
+			temperament: values.temperament?.join(","),
 		} as any;
 
 		try {
@@ -123,10 +123,7 @@ export const UserPreferenceForm = ({
 			location: initialLocationValue,
 			zodiac: normalizeMultiValue(userPreference?.zodiac, "not_important"),
 			religion: normalizeMultiValue(userPreference?.faith, "any"),
-			social_temperament: normalizeMultiValue(
-				userPreference?.social_temperament,
-				"any",
-			),
+			temperament: normalizeMultiValue(userPreference?.temperament, "any"),
 		},
 		validationSchema: UserPreferenceSchema,
 		onSubmit,
@@ -134,7 +131,7 @@ export const UserPreferenceForm = ({
 	});
 
 	const updateExclusiveField = (
-		fieldName: "religion" | "zodiac" | "social_temperament",
+		fieldName: "religion" | "zodiac" | "temperament",
 		clickedValue: string,
 		exclusiveValue: string,
 	) => {
@@ -278,7 +275,7 @@ export const UserPreferenceForm = ({
 
 			<CustomFormField
 				fieldType={FormFieldType.SKELETON}
-				name="social_temperament"
+				name="temperament"
 				errors={errors}
 				onBlur={handleBlur}
 				touched={touched}
@@ -287,19 +284,13 @@ export const UserPreferenceForm = ({
 						<Label className="labelStyles">Social Temperament</Label>
 						<div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
 							{SOCIAL_TEMPERAMENTS_PREFERENCE.map((item) => {
-								const isSelected = values.social_temperament.includes(
-									item.value,
-								);
+								const isSelected = values.temperament.includes(item.value);
 								return (
 									<button
 										key={item.value}
 										type="button"
 										onClick={() =>
-											updateExclusiveField(
-												"social_temperament",
-												item.value,
-												"any",
-											)
+											updateExclusiveField("temperament", item.value, "any")
 										}
 										className={cn(
 											"rounded-lg border px-3 py-2 text-[13px] sm:text-sm font-medium transition cursor-pointer",

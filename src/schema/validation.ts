@@ -115,7 +115,7 @@ export const UserPreferenceSchema = yup.object().shape({
 		)
 		.min(1, "Please select at least one faith option")
 		.required("Please select at least one faith option"),
-	social_temperament: yup
+	temperament: yup
 		.array()
 		.of(
 			yup
