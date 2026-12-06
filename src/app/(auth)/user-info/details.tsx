@@ -1,5 +1,5 @@
 import { useFormik } from "formik";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import CustomFormField, {
 	FormFieldType,
 } from "@/components/forms/CustomFormField";
@@ -19,6 +19,8 @@ function UserInfoDetails() {
 	const navigate = useNavigate();
 	const { handleUpdateUserProfile, isLoadingAuth } = useAuth();
 	const { userInfo } = useUser();
+	const { state } = useLocation();
+	const from = state?.from;
 
 	const onSubmit = async (values: DetailsFormValues) => {
 		const data: UserInfoParams = {
@@ -26,7 +28,7 @@ function UserInfoDetails() {
 			occupation: values.occupation.trim(),
 		};
 
-		await handleUpdateUserProfile(data);
+		await handleUpdateUserProfile(data, from);
 	};
 
 	const {

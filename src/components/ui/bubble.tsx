@@ -19,7 +19,7 @@ const bubbleContentVariants = cva(
 	{
 		variants: {
 			variant: {
-				sent: "rounded-2xl rounded-tr-sm bg-warning-bg text-foreground",
+				sent: "rounded-2xl rounded-tr-sm bg-gray-50 text-foreground",
 				received: "rounded-2xl rounded-tl-sm bg-background-100 text-foreground",
 			},
 		},
@@ -30,7 +30,8 @@ const bubbleContentVariants = cva(
 );
 
 export interface BubbleProps
-	extends React.HTMLAttributes<HTMLDivElement>,
+	extends
+		React.HTMLAttributes<HTMLDivElement>,
 		VariantProps<typeof bubbleVariants> {}
 
 const Bubble = React.forwardRef<HTMLDivElement, BubbleProps>(
@@ -46,7 +47,8 @@ const Bubble = React.forwardRef<HTMLDivElement, BubbleProps>(
 Bubble.displayName = "Bubble";
 
 export interface BubbleContentProps
-	extends React.HTMLAttributes<HTMLDivElement>,
+	extends
+		React.HTMLAttributes<HTMLDivElement>,
 		VariantProps<typeof bubbleContentVariants> {}
 
 const BubbleContent = React.forwardRef<HTMLDivElement, BubbleContentProps>(
@@ -92,8 +94,7 @@ const BubbleReactions = React.forwardRef<
 ));
 BubbleReactions.displayName = "BubbleReactions";
 
-export interface BubbleReactionProps
-	extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+export interface BubbleReactionProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 	emoji: string;
 	count?: number;
 	active?: boolean;
@@ -124,11 +125,4 @@ const BubbleReaction = React.forwardRef<HTMLButtonElement, BubbleReactionProps>(
 );
 BubbleReaction.displayName = "BubbleReaction";
 
-export {
-	Bubble,
-	BubbleContent,
-	BubbleFooter,
-	BubbleReactions,
-	BubbleReaction,
-};
-
+export { Bubble, BubbleContent, BubbleFooter, BubbleReactions, BubbleReaction };

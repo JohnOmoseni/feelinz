@@ -13,11 +13,13 @@ import { useEffect, useMemo, useState } from "react";
 import { cn } from "@/lib/utils";
 import { useAppSelector } from "@/types";
 import { useGetArticleById } from "@/server/actions/explore/useExplore";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { PostDetailsSkeleton } from "@/components/fallback/SkeletonLoader";
 // import { mockArticles } from "@/constants/data";
 import dayjs from "dayjs";
 import BackArrow from "@/components/reuseables/BackArrow";
+import CustomButton from "@/components/reuseables/CustomButton";
+import CustomEmptyList from "@/components/reuseables/CustomEmptyList";
 import CustomIcon from "@/components/reuseables/CustomIcon";
 import AvatarWrapper from "@/components/ui/components/AvatarWrapper";
 import images from "@/constants/images";
@@ -29,6 +31,7 @@ import MDEditor from "@uiw/react-md-editor";
 
 function PostDetails() {
 	const { id: article_id } = useParams();
+	const navigate = useNavigate();
 	const { screenSize } = useAppSelector((state) => state.appState);
 	const { userInfo } = useUser();
 
@@ -136,17 +139,33 @@ function PostDetails() {
 	}
 
 	if (isError || !post) {
+		const statusCode =
+			(error as { status?: number; response?: { status?: number } })?.response
+				?.status ?? (error as { status?: number })?.status;
+		const isNotFound =
+			!post ||
+			statusCode === 404 ||
+			/not found|no article/i.test(error?.message || "");
+
 		return (
 			<div className="page-container max-w-2xl mx-auto w-full flex-column gap-6">
-				<BackArrow />
-				<div className="py-8 text-center min-h-[50vh] md:h-[70vh] grid place-items-center">
-					<div>
-						<h2 className="text-xl font-semibold">Unable to Load Article</h2>
-						<p className="mt-2 text-foreground-100">
-							{error?.message || "Something went wrong. Please try again later."}
-						</p>
-					</div>
-				</div>
+				<BackArrow onHandleGoBack={() => navigate("/explore")} />
+				<CustomEmptyList
+					title={isNotFound ? "Article Not Found" : "Unable to Load Article"}
+					subText={
+						isNotFound
+							? "The article you're looking for doesn't exist or may have been removed."
+							: error?.message ||
+								"Something went wrong. Please try again later."
+					}
+					footerSection={
+						<CustomButton
+							size="sm"
+							title="Back to Explore"
+							onClick={() => navigate("/explore")}
+						/>
+					}
+				/>
 			</div>
 		);
 	}
