@@ -133,7 +133,7 @@ function BookmarkPost({
 							/>
 						</button>
 
-						<CustomShare post={articleData} />
+						{/* <CustomShare post={articleData} /> */}
 					</div>
 				</div>
 

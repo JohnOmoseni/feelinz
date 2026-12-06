@@ -1,5 +1,6 @@
 
 import { cn } from "@/lib/utils";
+import BackArrow from "@/components/reuseables/BackArrow";
 import {
 	ChangeEvent,
 	Suspense,
@@ -253,8 +254,11 @@ function ProfileContent() {
 
 		if (!resolvedProfile || emptyState) {
 			return (
-				<div className="page-container flex items-center justify-center min-h-[60vh]">
-					{emptyState}
+				<div className="page-container max-w-2xl mx-auto w-full flex-column gap-6">
+					<BackArrow />
+					<div className="flex items-center justify-center min-h-[60vh]">
+						{emptyState}
+					</div>
 				</div>
 			);
 		}
@@ -275,8 +279,11 @@ function ProfileContent() {
 
 	if (!resolvedProfile || emptyState) {
 		return (
-			<div className="page-container flex items-center justify-center min-h-[60vh]">
-				{emptyState}
+			<div className="page-container max-w-2xl mx-auto w-full flex-column gap-6">
+				<BackArrow />
+				<div className="flex items-center justify-center min-h-[60vh]">
+					{emptyState}
+				</div>
 			</div>
 		);
 	}

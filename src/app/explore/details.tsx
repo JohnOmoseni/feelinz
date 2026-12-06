@@ -137,12 +137,15 @@ function PostDetails() {
 
 	if (isError || !post) {
 		return (
-			<div className="max-w-2xl mx-auto py-8 text-center min-h-[50vh] md:h-[80vh] grid place-items-center">
-				<div>
-					<h2 className="text-xl font-semibold">Unable to Load Article</h2>
-					<p className="mt-2 text-gray-600">
-						{error?.message || "Something went wrong. Please try again later."}
-					</p>
+			<div className="page-container max-w-2xl mx-auto w-full flex-column gap-6">
+				<BackArrow />
+				<div className="py-8 text-center min-h-[50vh] md:h-[70vh] grid place-items-center">
+					<div>
+						<h2 className="text-xl font-semibold">Unable to Load Article</h2>
+						<p className="mt-2 text-foreground-100">
+							{error?.message || "Something went wrong. Please try again later."}
+						</p>
+					</div>
 				</div>
 			</div>
 		);
@@ -186,7 +189,7 @@ function PostDetails() {
 
 				{/* CONTENT */}
 				<div className="max-w-2xl mx-auto sm:mt-3 mb-5">
-					<div className="grid grid-cols-[max-content_1fr_max-content] items-center gap-3.5 py-3 px-4 border-b border-border">
+					<div className="grid grid-cols-[max-content_1fr_max-content] items-center gap-3.5 py-3 px-3 border-b border-border">
 						<AvatarWrapper src={post.channel?.image || undefined} />
 						<h3 className="flex-1">{post.channel?.name}</h3>
 
@@ -223,7 +226,7 @@ function PostDetails() {
 						/>
 					</div>
 
-					<div className="row-flex-btwn gap-5 py-4 border-t border-border mt-6 px-4">
+					<div className="row-flex-btwn gap-5 py-4 border-t border-border mt-6 px-3">
 						<div className="row-flex-start gap-3">
 							<CustomIcon
 								icon={reaction === "like" ? HeartFill : Heart}

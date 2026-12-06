@@ -51,7 +51,9 @@ function Chat({ chat }: { chat: MessageType }) {
 					<BeatLoader size={7} color="var(--foreground-100)" />
 				) : (
 					<>
-						<p className="break-words text-sm sm:text-base leading-relaxed">
+						<p
+							className={cn("break-words text-sm sm:text-base leading-relaxed")}
+						>
 							{chat?.message}
 						</p>
 
