@@ -19,7 +19,6 @@ import useReactToggle from "@/hooks/useReactToggle";
 import useSubscribeToggle from "@/hooks/useSubscribeToggle";
 import dayjs from "dayjs";
 import useUser from "@/hooks/useUser";
-import CustomShare from "@/components/reuseables/CustomShare";
 
 function Post({ post }: { post: ArticleType | any }) {
 	const rawArticle: ArticleType = post?.article || post;
