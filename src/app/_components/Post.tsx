@@ -122,7 +122,7 @@ function Post({ post }: { post: ArticleType | any }) {
 							/>
 						</button>
 
-						<CustomShare post={post} />
+						{/* <CustomShare post={post} /> */}
 					</div>
 				</div>
 
