@@ -55,7 +55,6 @@ interface MediaType {
 
 interface ReactionType {
 	id: string;
-	channel_image: string;
 	user_id: string;
 	article_id: string;
 	type: string;

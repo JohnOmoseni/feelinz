@@ -223,11 +223,11 @@ export const useMakeReactionInvisible = () => {
 				queryKey: profileQueryKeys.reactions.all(),
 			});
 			const message = data?.message || "Reaction updated successfully";
-			showToast("info", message);
+			// showToast("info", message);
 		},
 		onError: (error: any) => {
 			const message = error?.message || "Failed to update reaction";
-			showToast("error", message);
+			// showToast("error", message);
 		},
 	});
 };

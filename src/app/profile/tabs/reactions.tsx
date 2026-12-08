@@ -127,6 +127,7 @@ function Reactions({ isMyProfile }: { isMyProfile: boolean }) {
 						isMyProfile || !user_id || reaction.user_id === userInfo?.id;
 					const isHidden =
 						hiddenIds.includes(reaction.id) || Boolean(reaction.is_hidden);
+					const channel_image = reaction?.article?.image;
 
 					return (
 						<li
@@ -159,7 +160,7 @@ function Reactions({ isMyProfile }: { isMyProfile: boolean }) {
 							</div>
 
 							<div className="grid grid-cols-[max-content_2fr_max-content] items-center gap-3 mb-1">
-								<AvatarWrapper src={reaction?.channel_image} />
+								<AvatarWrapper src={channel_image} />
 
 								<h3 className="">{reaction.article.title}</h3>
 
