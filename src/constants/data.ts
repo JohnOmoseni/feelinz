@@ -2205,8 +2205,7 @@ export const mockUserMedia: MediaType[] = [
 export const mockUserReactions: ReactionType[] = [
 	{
 		id: "react-auth-001",
-		channel_image:
-			"https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=80",
+
 		user_id: "usr-auth-001",
 		article_id: "art-exp-000a",
 		type: "like",
@@ -2217,8 +2216,7 @@ export const mockUserReactions: ReactionType[] = [
 	},
 	{
 		id: "react-auth-002",
-		channel_image:
-			"https://images.unsplash.com/photo-1517048676732-d65bc937f952?auto=format&fit=crop&w=800&q=80",
+
 		user_id: "usr-auth-001",
 		article_id: "art-exp-000b",
 		type: "like",
@@ -2229,8 +2227,7 @@ export const mockUserReactions: ReactionType[] = [
 	},
 	{
 		id: "react-auth-003",
-		channel_image:
-			"https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=800&q=80",
+
 		user_id: "usr-auth-001",
 		article_id: "art-exp-001",
 		type: "like",
@@ -2238,30 +2235,6 @@ export const mockUserReactions: ReactionType[] = [
 		updated_at: "2026-03-13T11:15:00.000000Z",
 		user: mockUser,
 		article: mockArticles[2],
-	},
-	{
-		id: "react-auth-004",
-		channel_image:
-			"https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=80",
-		user_id: "usr-auth-001",
-		article_id: "art-exp-002",
-		type: "unlike",
-		created_at: "2026-03-14T09:45:00.000000Z",
-		updated_at: "2026-03-14T09:45:00.000000Z",
-		user: mockUser,
-		article: mockArticles[3],
-	},
-	{
-		id: "react-auth-005",
-		channel_image:
-			"https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?auto=format&fit=crop&w=800&q=80",
-		user_id: "usr-auth-001",
-		article_id: "art-exp-004",
-		type: "like",
-		created_at: "2026-03-15T16:20:00.000000Z",
-		updated_at: "2026-03-15T16:20:00.000000Z",
-		user: mockUser,
-		article: mockArticles[5],
 	},
 ];
 
