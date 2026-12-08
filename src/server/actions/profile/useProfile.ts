@@ -218,15 +218,15 @@ export const useMakeReactionInvisible = () => {
 	return useMutation<AxiosResponse["data"], unknown, { reaction_id: string }>({
 		mutationFn: async (params: { reaction_id: string }) =>
 			profileApi.makeReactionInvisible(params),
-		onSuccess: (data) => {
+		onSuccess: (_data) => {
 			queryClient.invalidateQueries({
 				queryKey: profileQueryKeys.reactions.all(),
 			});
-			const message = data?.message || "Reaction updated successfully";
+			// const message = data?.message || "Reaction updated successfully";
 			// showToast("info", message);
 		},
-		onError: (error: any) => {
-			const message = error?.message || "Failed to update reaction";
+		onError: (_error: any) => {
+			// const message = error?.message || "Failed to update reaction";
 			// showToast("error", message);
 		},
 	});
