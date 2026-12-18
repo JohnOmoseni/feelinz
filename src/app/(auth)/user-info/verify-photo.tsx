@@ -213,7 +213,12 @@ function PhotoUpload() {
 				</p>
 			</div>
 
-			<div className="border-[2px] border-dashed border-border-variant/30 mt-2 w-[94%] h-[300px] lg:h-[310px] overflow-hidden rounded-lg px-6 py-3 relative">
+			<div
+				className={cn(
+					"border-[2px] border-dashed border-border-variant/30 mt-2 w-[94%] h-[300px] lg:h-[310px] overflow-hidden rounded-lg relative",
+					isUploadPhoto ? "px-6 py-3" : "p-0",
+				)}
+			>
 				{isUploadPhoto ? (
 					<div
 						className="w-full h-full row-flex cursor-pointer hover:border-dotted transition duration-500"
@@ -228,6 +233,7 @@ function PhotoUpload() {
 									className="w-[248px] h-[250px] object-contain"
 								/>
 								<button
+									type="button"
 									onClick={(e) => {
 										e.stopPropagation();
 										retake();
@@ -262,16 +268,20 @@ function PhotoUpload() {
 						)}
 					</div>
 				) : (
-					<div className="w-full h-full flex-column items-center">
+					<div className="relative w-full h-full flex items-center justify-center overflow-hidden">
 						{imgSrc?.type === "selfie" ? (
-							<div className="flex-column items-center gap-1">
+							<div className="relative w-full h-full flex-column items-center justify-center gap-2 p-3">
 								<img
 									src={imgSrc.source}
 									alt="Selfie preview"
 									loading="lazy"
-									className="w-[248px] h-[250px]"
+									className="w-full max-w-[260px] h-[240px] object-cover rounded-md"
 								/>
-								<button onClick={retake} className="font-semibold text-red-500">
+								<button
+									type="button"
+									onClick={retake}
+									className="font-semibold text-sm text-red-500 cursor-pointer"
+								>
 									Retake Photo
 								</button>
 							</div>
@@ -280,14 +290,17 @@ function PhotoUpload() {
 								<Webcam
 									audio={false}
 									ref={webcamRef}
+									mirrored
 									screenshotFormat="image/jpeg"
 									videoConstraints={videoConstraints}
-									className="w-full h-full object-cover"
+									className="w-full h-full object-cover object-center"
 									onUserMediaError={() => alert("Camera access denied.")}
 								/>
 								<button
+									type="button"
 									onClick={capture}
-									className="absolute bottom-2 left-1/2 -translate-x-1/2 bg-white rounded-full p-3 cursor-pointer"
+									aria-label="Take Photo"
+									className="absolute bottom-3 left-1/2 -translate-x-1/2 bg-white rounded-full p-3 shadow-md transition hover:scale-105 cursor-pointer"
 								>
 									<Camera className="size-6" title="Take Photo" />
 								</button>
